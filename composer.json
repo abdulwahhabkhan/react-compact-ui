@@ -2,10 +2,15 @@
     "$schema": "https://getcomposer.org/schema.json",
     "name": "abdulwahhabkhan/react-compact-ui",
     "type": "project",
-    "description": "The skeleton application for the Laravel framework.",
+    "description": "A Laravel starter kit with a compact dashboard UI, built on Inertia, React, TypeScript and Tailwind CSS.",
     "keywords": [
         "laravel",
-        "framework"
+        "starter-kit",
+        "inertia",
+        "react",
+        "typescript",
+        "tailwindcss",
+        "dashboard"
     ],
     "license": "MIT",
     "require": {

@@ -1,6 +1,14 @@
-import { Head } from '@inertiajs/react';
-import { ArrowUp, Bell, CheckCircle2, Download, Plus, X } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { Head, router, usePage } from '@inertiajs/react';
+import {
+    ArrowUp,
+    Bell,
+    CheckCircle2,
+    Download,
+    Plus,
+    Search,
+    X,
+} from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
 import type { FormEvent } from 'react';
 import { toast } from 'sonner';
 import {
@@ -71,6 +79,8 @@ const STATUS_STYLES: Record<InvoiceStatus, string> = {
 const PER_PAGE = 50;
 const ALL_CUSTOMERS = '__all__';
 const money = (value: number): string => '$' + value.toLocaleString('en-US');
+const compact = (value: string): string =>
+    value.toLowerCase().replace(/[^a-z0-9]/g, '');
 const toIso = (date: Date): string =>
     `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 
@@ -90,25 +100,104 @@ function sortValue(invoice: Invoice, key: SortKey): string | number {
     }
 }
 
+type InvoiceFilters = {
+    invoiceSearch: string;
+    statusFilter: 'all' | InvoiceStatus;
+    customerFilter: string | null;
+    sort: { key: SortKey; dir: 1 | -1 };
+    page: number;
+};
+
+const DEFAULT_SORT_KEY: SortKey = 'status';
+const URL_SYNC_DELAY_MS = 250;
+
+/**
+ * Reads the filters from the query string, falling back to the default for
+ * any value that is missing or not one the page offers.
+ */
+function readFilters(url: string): InvoiceFilters {
+    const params = new URL(url, 'http://localhost').searchParams;
+    const status = params.get('status');
+    const customer = params.get('customer');
+    const sortKey = params.get('sort');
+    const page = Number.parseInt(params.get('page') ?? '', 10);
+
+    return {
+        invoiceSearch: params.get('invoice') ?? '',
+        statusFilter:
+            STATUS_FILTERS.find((filter) => filter.value === status)?.value ??
+            'all',
+        customerFilter:
+            customer && CUSTOMERS.includes(customer) ? customer : null,
+        sort: {
+            key:
+                COLUMNS.find((column) => column.key === sortKey)?.key ??
+                DEFAULT_SORT_KEY,
+            dir: params.get('dir') === 'desc' ? -1 : 1,
+        },
+        page: Number.isInteger(page) && page > 1 ? page - 1 : 0,
+    };
+}
+
+/**
+ * Builds the query string for the filters, leaving out default values so an
+ * unfiltered list keeps a clean URL.
+ */
+function filtersToQuery(filters: InvoiceFilters): string {
+    const params = new URLSearchParams();
+
+    if (filters.invoiceSearch.trim() !== '') {
+        params.set('invoice', filters.invoiceSearch.trim());
+    }
+
+    if (filters.statusFilter !== 'all') {
+        params.set('status', filters.statusFilter);
+    }
+
+    if (filters.customerFilter) {
+        params.set('customer', filters.customerFilter);
+    }
+
+    if (filters.sort.key !== DEFAULT_SORT_KEY) {
+        params.set('sort', filters.sort.key);
+    }
+
+    if (filters.sort.dir === -1) {
+        params.set('dir', 'desc');
+    }
+
+    if (filters.page > 0) {
+        params.set('page', String(filters.page + 1));
+    }
+
+    return params.toString();
+}
+
 export default function Invoices() {
+    const { url } = usePage();
+    const [initialFilters] = useState(() => readFilters(url));
     const [rows, setRows] = useState<Invoice[]>(generateInvoices);
-    const [statusFilter, setStatusFilter] = useState<'all' | InvoiceStatus>(
-        'all',
+    const [statusFilter, setStatusFilter] = useState(
+        initialFilters.statusFilter,
     );
-    const [customerFilter, setCustomerFilter] = useState<string | null>(null);
-    const [sort, setSort] = useState<{ key: SortKey; dir: 1 | -1 }>({
-        key: 'status',
-        dir: 1,
-    });
-    const [page, setPage] = useState(0);
+    const [customerFilter, setCustomerFilter] = useState(
+        initialFilters.customerFilter,
+    );
+    const [invoiceSearch, setInvoiceSearch] = useState(
+        initialFilters.invoiceSearch,
+    );
+    const [sort, setSort] = useState(initialFilters.sort);
+    const [page, setPage] = useState(initialFilters.page);
     const [selected, setSelected] = useState<Set<string>>(new Set());
     const [drawerOpen, setDrawerOpen] = useState(false);
 
     const filtered = useMemo(() => {
+        const invoiceQuery = compact(invoiceSearch);
         const result = rows.filter(
             (row) =>
                 (statusFilter === 'all' || row.status === statusFilter) &&
-                (!customerFilter || row.customer === customerFilter),
+                (!customerFilter || row.customer === customerFilter) &&
+                (!invoiceQuery || compact(row.id).includes(invoiceQuery)),
         );
 
         return result.sort((a, b) => {
@@ -122,7 +211,12 @@ export default function Invoices() {
                 a.id.localeCompare(b.id)
             );
         });
-    }, [rows, statusFilter, customerFilter, sort]);
+    }, [rows, statusFilter, customerFilter, invoiceSearch, sort]);
+
+    const hasActiveFilters =
+        statusFilter !== 'all' ||
+        customerFilter !== null ||
+        invoiceSearch.trim() !== '';
 
     const pages = Math.max(1, Math.ceil(filtered.length / PER_PAGE));
     const currentPage = Math.min(page, pages - 1);
@@ -130,6 +224,31 @@ export default function Invoices() {
         currentPage * PER_PAGE,
         (currentPage + 1) * PER_PAGE,
     );
+    useEffect(() => {
+        const query = filtersToQuery({
+            invoiceSearch,
+            statusFilter,
+            customerFilter,
+            sort,
+            page: currentPage,
+        });
+        const nextUrl = window.location.pathname + (query ? `?${query}` : '');
+
+        if (nextUrl === window.location.pathname + window.location.search) {
+            return;
+        }
+
+        const timeout = window.setTimeout(() => {
+            router.replace({
+                url: nextUrl,
+                preserveScroll: true,
+                preserveState: true,
+            });
+        }, URL_SYNC_DELAY_MS);
+
+        return () => window.clearTimeout(timeout);
+    }, [invoiceSearch, statusFilter, customerFilter, sort, currentPage]);
+
     const allSelected =
         view.length > 0 && view.every((row) => selected.has(row.id));
     const someSelected = view.some((row) => selected.has(row.id));
@@ -271,6 +390,21 @@ export default function Invoices() {
                 />
 
                 <PageFilters>
+                    <div className="relative">
+                        <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
+                        <Input
+                            type="search"
+                            value={invoiceSearch}
+                            onChange={(event) => {
+                                setInvoiceSearch(event.target.value);
+                                setPage(0);
+                            }}
+                            placeholder="Invoice no."
+                            aria-label="Search by invoice number"
+                            className="h-6 w-40 rounded-full pl-7 text-xs md:text-xs"
+                            data-test="invoice-search"
+                        />
+                    </div>
                     <FilterSelect
                         label="Sort by"
                         value={sort.key}
@@ -313,13 +447,14 @@ export default function Invoices() {
                             setPage(0);
                         }}
                     />
-                    {(statusFilter !== 'all' || customerFilter !== null) && (
+                    {hasActiveFilters && (
                         <Button
                             variant="ghost"
                             size="sm"
                             onClick={() => {
                                 setStatusFilter('all');
                                 setCustomerFilter(null);
+                                setInvoiceSearch('');
                                 setPage(0);
                             }}
                         >

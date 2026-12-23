@@ -1,4 +1,6 @@
-import AppLayoutTemplate from '@/layouts/app/app-sidebar-layout';
+import { useLayoutMode } from '@/hooks/use-layout-mode';
+import AppHeaderLayout from '@/layouts/app/app-header-layout';
+import AppSidebarLayout from '@/layouts/app/app-sidebar-layout';
 import type { BreadcrumbItem } from '@/types';
 
 export default function AppLayout({
@@ -8,9 +10,9 @@ export default function AppLayout({
     breadcrumbs?: BreadcrumbItem[];
     children: React.ReactNode;
 }) {
-    return (
-        <AppLayoutTemplate breadcrumbs={breadcrumbs}>
-            {children}
-        </AppLayoutTemplate>
-    );
+    const { layoutMode } = useLayoutMode();
+    const Template =
+        layoutMode === 'header' ? AppHeaderLayout : AppSidebarLayout;
+
+    return <Template breadcrumbs={breadcrumbs}>{children}</Template>;
 }

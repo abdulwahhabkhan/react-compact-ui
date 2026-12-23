@@ -6,6 +6,7 @@ Route::inertia('/', 'welcome')->name('home');
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::inertia('dashboard', 'dashboard')->name('dashboard');
+    Route::inertia('invoices', 'invoices')->name('invoices');
 });
 
 require __DIR__.'/settings.php';

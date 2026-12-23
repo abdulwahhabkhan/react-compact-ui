@@ -1,5 +1,6 @@
 import { Link } from '@inertiajs/react';
 import AppLogoIcon from '@/components/app-logo-icon';
+import AuthArtwork from '@/components/auth-artwork';
 import { home } from '@/routes';
 import type { AuthLayoutProps } from '@/types';
 
@@ -9,30 +10,34 @@ export default function AuthSimpleLayout({
     description,
 }: AuthLayoutProps) {
     return (
-        <div className="flex min-h-svh flex-col items-center justify-center gap-6 bg-background p-6 md:p-10">
-            <div className="w-full max-w-sm">
-                <div className="flex flex-col gap-8">
-                    <div className="flex flex-col items-center gap-4">
-                        <Link
-                            href={home()}
-                            className="flex flex-col items-center gap-2 font-medium"
-                        >
-                            <div className="mb-1 flex h-9 w-9 items-center justify-center rounded-md">
-                                <AppLogoIcon className="size-9 fill-current text-[var(--foreground)] dark:text-white" />
-                            </div>
-                            <span className="sr-only">{title}</span>
-                        </Link>
+        <div className="grid min-h-svh bg-background lg:grid-cols-[480px_1fr]">
+            <section className="flex items-center justify-center px-6 py-10 lg:justify-start lg:px-20">
+                <div className="w-full max-w-80">
+                    <Link
+                        href={home()}
+                        className="mb-7 flex size-[30px] items-center justify-center rounded-lg border bg-popover"
+                    >
+                        <AppLogoIcon className="size-4 fill-current text-foreground" />
+                        <span className="sr-only">{title}</span>
+                    </Link>
 
-                        <div className="space-y-2 text-center">
-                            <h1 className="text-xl font-medium">{title}</h1>
-                            <p className="text-center text-sm text-muted-foreground">
-                                {description}
-                            </p>
-                        </div>
-                    </div>
+                    <h1 className="mb-3.5 text-[15px] leading-[18px] font-[440]">
+                        {title}
+                    </h1>
+                    <p className="mb-8 text-[11px] leading-5 text-muted-foreground">
+                        {description}
+                    </p>
+
                     {children}
+
+                    <p className="mt-11 text-[10px] leading-4 text-muted-foreground opacity-60">
+                        By continuing, you agree to our Terms of Service and
+                        Privacy Policy.
+                    </p>
                 </div>
-            </div>
+            </section>
+
+            <AuthArtwork />
         </div>
     );
 }

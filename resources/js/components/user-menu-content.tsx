@@ -1,5 +1,5 @@
 import { Link, router } from '@inertiajs/react';
-import { LogOut, Settings } from 'lucide-react';
+import { LogOut, PanelLeft, PanelTop, Settings } from 'lucide-react';
 import {
     DropdownMenuGroup,
     DropdownMenuItem,
@@ -7,6 +7,7 @@ import {
     DropdownMenuSeparator,
 } from '@/components/ui/dropdown-menu';
 import { UserInfo } from '@/components/user-info';
+import { useLayoutMode } from '@/hooks/use-layout-mode';
 import { useMobileNavigation } from '@/hooks/use-mobile-navigation';
 import { logout } from '@/routes';
 import { edit } from '@/routes/profile';
@@ -18,6 +19,8 @@ type Props = {
 
 export function UserMenuContent({ user }: Props) {
     const cleanup = useMobileNavigation();
+    const { layoutMode, setLayoutMode } = useLayoutMode();
+    const isHeaderLayout = layoutMode === 'header';
 
     const handleLogout = () => {
         cleanup();
@@ -27,7 +30,7 @@ export function UserMenuContent({ user }: Props) {
     return (
         <>
             <DropdownMenuLabel className="p-0 font-normal">
-                <div className="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
+                <div className="flex items-center gap-2 px-1 py-1.5 text-left text-xs">
                     <UserInfo user={user} showEmail={true} />
                 </div>
             </DropdownMenuLabel>
@@ -43,6 +46,20 @@ export function UserMenuContent({ user }: Props) {
                         <Settings className="mr-2" />
                         Settings
                     </Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                    className="cursor-pointer"
+                    onSelect={() =>
+                        setLayoutMode(isHeaderLayout ? 'sidebar' : 'header')
+                    }
+                    data-test="toggle-layout-button"
+                >
+                    {isHeaderLayout ? (
+                        <PanelLeft className="mr-2" />
+                    ) : (
+                        <PanelTop className="mr-2" />
+                    )}
+                    {isHeaderLayout ? 'Use side menu' : 'Use top menu'}
                 </DropdownMenuItem>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />

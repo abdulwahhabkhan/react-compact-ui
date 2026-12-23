@@ -1,14 +1,5 @@
 import { Head } from '@inertiajs/react';
-import {
-    ArrowUp,
-    Bell,
-    Building2,
-    CheckCircle2,
-    Download,
-    ListFilter,
-    Plus,
-    X,
-} from 'lucide-react';
+import { ArrowUp, Bell, CheckCircle2, Download, Plus, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import type { FormEvent } from 'react';
 import { toast } from 'sonner';
@@ -22,16 +13,10 @@ import {
     TODAY,
 } from '@/components/invoices/data';
 import type { Invoice, InvoiceStatus } from '@/components/invoices/data';
+import { FilterSelect } from '@/components/filter-select';
 import { Page, PageBody, PageFilters, PageHeader } from '@/components/page';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
-import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuItem,
-    DropdownMenuSeparator,
-    DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
@@ -84,6 +69,7 @@ const STATUS_STYLES: Record<InvoiceStatus, string> = {
 };
 
 const PER_PAGE = 50;
+const ALL_CUSTOMERS = '__all__';
 const money = (value: number): string => '$' + value.toLocaleString('en-US');
 const toIso = (date: Date): string =>
     `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
@@ -285,62 +271,62 @@ export default function Invoices() {
                 />
 
                 <PageFilters>
-                    <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                            <Button variant="outline" size="sm">
-                                <Building2 className="size-3.5" />
-                                {customerFilter ?? 'Filter by Customer'}
-                            </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent
-                            align="start"
-                            className="max-h-80 overflow-auto"
+                    <FilterSelect
+                        label="Sort by"
+                        value={sort.key}
+                        options={COLUMNS.map((column) => ({
+                            value: column.key,
+                            label: column.label,
+                        }))}
+                        onChange={(key) =>
+                            setSort((current) => ({
+                                key: key as SortKey,
+                                dir: current.dir,
+                            }))
+                        }
+                    />
+                    <FilterSelect
+                        label="Status"
+                        value={statusFilter}
+                        options={STATUS_FILTERS}
+                        isActive={statusFilter !== 'all'}
+                        onChange={(value) => {
+                            setStatusFilter(value as 'all' | InvoiceStatus);
+                            setPage(0);
+                        }}
+                    />
+                    <FilterSelect
+                        label="Customer"
+                        value={customerFilter ?? ALL_CUSTOMERS}
+                        options={[
+                            { value: ALL_CUSTOMERS, label: 'All customers' },
+                            ...CUSTOMERS.map((customer) => ({
+                                value: customer,
+                                label: customer,
+                            })),
+                        ]}
+                        isActive={customerFilter !== null}
+                        onChange={(value) => {
+                            setCustomerFilter(
+                                value === ALL_CUSTOMERS ? null : value,
+                            );
+                            setPage(0);
+                        }}
+                    />
+                    {(statusFilter !== 'all' || customerFilter !== null) && (
+                        <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => {
+                                setStatusFilter('all');
+                                setCustomerFilter(null);
+                                setPage(0);
+                            }}
                         >
-                            <DropdownMenuItem
-                                onSelect={() => setCustomerFilter(null)}
-                            >
-                                All customers
-                            </DropdownMenuItem>
-                            <DropdownMenuSeparator />
-                            {CUSTOMERS.map((customer) => (
-                                <DropdownMenuItem
-                                    key={customer}
-                                    onSelect={() => {
-                                        setCustomerFilter(customer);
-                                        setPage(0);
-                                    }}
-                                >
-                                    {customer}
-                                </DropdownMenuItem>
-                            ))}
-                        </DropdownMenuContent>
-                    </DropdownMenu>
-                    <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                            <Button variant="outline" size="sm">
-                                <ListFilter className="size-3.5" />
-                                {statusFilter === 'all'
-                                    ? 'Filter'
-                                    : 'Status: ' +
-                                      STATUS_FILTERS.find(
-                                          (f) => f.value === statusFilter,
-                                      )?.label}
-                            </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="start">
-                            {STATUS_FILTERS.map((filter) => (
-                                <DropdownMenuItem
-                                    key={filter.value}
-                                    onSelect={() => {
-                                        setStatusFilter(filter.value);
-                                        setPage(0);
-                                    }}
-                                >
-                                    {filter.label}
-                                </DropdownMenuItem>
-                            ))}
-                        </DropdownMenuContent>
-                    </DropdownMenu>
+                            <X className="size-3.5" />
+                            Clear filters
+                        </Button>
+                    )}
                 </PageFilters>
 
                 <PageBody className="flex flex-col overflow-hidden">

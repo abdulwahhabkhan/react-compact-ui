@@ -1,0 +1,13 @@
+<?php
+
+/** @noinspection PhpUnhandledExceptionInspection */
+
+test('example', function ():void {
+    // Arrange
+
+    // Action
+    $response = $this->get('/');
+
+    // Assert
+    $response->assertOk();
+});

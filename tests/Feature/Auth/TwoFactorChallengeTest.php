@@ -33,3 +33,22 @@ test('two factor challenge can be rendered', function () {
             ->component('auth/two-factor-challenge'),
         );
 });
+
+test('two factor challenge is limited to five attempts per login', function () {
+    $user = User::factory()->withTwoFactor()->create();
+    $otherUser = User::factory()->withTwoFactor()->create();
+
+    foreach (range(1, 5) as $attempt) {
+        $this->withSession(['login.id' => $user->id])
+            ->post(route('two-factor.login.store'), ['code' => '000000']);
+    }
+
+    $this->withSession(['login.id' => $user->id])
+        ->post(route('two-factor.login.store'), ['code' => '000000'])
+        ->assertTooManyRequests();
+
+    $otherUserResponse = $this->withSession(['login.id' => $otherUser->id])
+        ->post(route('two-factor.login.store'), ['code' => '000000']);
+
+    expect($otherUserResponse->status())->not->toBe(429);
+});

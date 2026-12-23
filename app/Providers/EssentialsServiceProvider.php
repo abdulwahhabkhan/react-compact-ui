@@ -1,6 +1,5 @@
 <?php
 
-
 namespace App\Providers;
 
 use App\Models\User;
@@ -12,9 +11,7 @@ use Illuminate\Support\ServiceProvider;
 
 class EssentialsServiceProvider extends ServiceProvider
 {
-    public function register(): void
-    {
-    }
+    public function register(): void {}
 
     public function boot(): void
     {

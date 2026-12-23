@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-23
+
+### Added
+
+- README with installation steps for the Laravel installer (`laravel new --using`), Composer `create-project` and a clone, plus running, configuration and testing.
+- MIT `LICENSE` file.
+
+### Changed
+
+- Package description and keywords in `composer.json` now describe the starter kit instead of the default Laravel skeleton.
+
 ## [0.2.0] - 2026-12-23
 
 ### Added
@@ -57,6 +68,7 @@ First release of React Compact UI, a Laravel 13 + Inertia v3 + React starter wit
 
 - Browser tests load compiled assets, so run `npm run build` before running them.
 
-[Unreleased]: https://github.com/abdulwahhabkhan/react-compact-ui/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/abdulwahhabkhan/react-compact-ui/compare/v0.2.1...HEAD
+[0.2.1]: https://github.com/abdulwahhabkhan/react-compact-ui/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/abdulwahhabkhan/react-compact-ui/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/abdulwahhabkhan/react-compact-ui/releases/tag/v0.1.0

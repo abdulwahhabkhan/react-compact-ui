@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\User;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -41,7 +42,30 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 'user' => $request->user(),
             ],
+            'loginLinkUsers' => fn (): array => $this->loginLinkUsers($request),
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
+    }
+
+    /**
+     * Users offered as one-click login links on the login page (local only).
+     *
+     * @return array<int, array{id: int, name: string, email: string}>
+     */
+    protected function loginLinkUsers(Request $request): array
+    {
+        if (! app()->environment('local') || $request->user() !== null) {
+            return [];
+        }
+
+        return User::query()
+            ->orderBy('name')
+            ->get(['id', 'name', 'email'])
+            ->map(fn (User $user): array => [
+                'id' => $user->id,
+                'name' => $user->name,
+                'email' => $user->email,
+            ])
+            ->all();
     }
 }

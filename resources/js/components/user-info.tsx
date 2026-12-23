@@ -8,7 +8,7 @@ export function UserAvatar({
     className,
     fallbackClassName,
 }: {
-    user: User;
+    user: Pick<User, 'name' | 'avatar'>;
     className?: string;
     fallbackClassName?: string;
 }) {
@@ -17,7 +17,7 @@ export function UserAvatar({
     return (
         <Avatar
             className={cn(
-                'size-8 overflow-hidden rounded-full ring-1 ring-border',
+                'size-8 shrink-0 overflow-hidden rounded-full ring-1 ring-border',
                 className,
             )}
         >

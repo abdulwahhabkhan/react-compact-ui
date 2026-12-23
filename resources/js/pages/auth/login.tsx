@@ -1,4 +1,5 @@
 import { Form, Head } from '@inertiajs/react';
+import LoginLinks from '@/components/login-links';
 import InputError from '@/components/input-error';
 import PasswordInput from '@/components/password-input';
 import TextLink from '@/components/text-link';
@@ -103,6 +104,8 @@ export default function Login({ status, canResetPassword }: Props) {
                     </>
                 )}
             </Form>
+
+            <LoginLinks />
 
             {status && (
                 <div className="mb-4 text-center text-xs font-medium text-success">

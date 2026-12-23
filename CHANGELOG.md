@@ -7,6 +7,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-23
+
+### Added
+
+- Invoice number search on the invoices page, which ignores case and dashes.
+- Invoice filters (search, status, customer, sort and page) are kept in the URL, so they survive a reload and can be shared.
+- Labelled filter chips on the invoices page, with an accent border on active filters and a Clear filters button.
+- `Page`, `PageHeader`, `PageFilters` and `PageBody` components that every page body now uses.
+- One-click login links for each user on the login page, in the local environment only (`spatie/laravel-login-link`).
+- Tests for production password rules, forced HTTPS, and the two-factor and passkey rate limiters.
+
+### Changed
+
+- Top menu user button shows the avatar and name, and the user menu has a larger header with name and email.
+- Shared `UserAvatar` with a ring and initials fallback across the top menu, user menu and sidebar.
+- Sidebar collapse control moved into the sidebar footer; the top toggle row now shows on mobile only.
+- Sidebar user row shows name and email, and the avatar no longer clips when collapsed.
+
+### Removed
+
+- Breadcrumbs.
+
+### Fixed
+
+- Missing parameter type on the passkey list closure in `SecurityController`, so type coverage reaches 100%.
+
 ## [0.1.0] - 2026-12-23
 
 First release of React Compact UI, a Laravel 13 + Inertia v3 + React starter with a compact dashboard design.
@@ -31,5 +57,6 @@ First release of React Compact UI, a Laravel 13 + Inertia v3 + React starter wit
 
 - Browser tests load compiled assets, so run `npm run build` before running them.
 
-[Unreleased]: https://github.com/abdulwahhabkhan/react-compact-ui/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/abdulwahhabkhan/react-compact-ui/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/abdulwahhabkhan/react-compact-ui/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/abdulwahhabkhan/react-compact-ui/releases/tag/v0.1.0

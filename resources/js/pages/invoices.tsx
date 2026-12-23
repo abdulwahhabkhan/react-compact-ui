@@ -22,6 +22,7 @@ import {
     TODAY,
 } from '@/components/invoices/data';
 import type { Invoice, InvoiceStatus } from '@/components/invoices/data';
+import { Page, PageBody, PageFilters, PageHeader } from '@/components/page';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
@@ -41,7 +42,6 @@ import {
     SheetTitle,
 } from '@/components/ui/sheet';
 import { cn } from '@/lib/utils';
-import { invoices as invoicesRoute } from '@/routes';
 
 type SortKey =
     | 'id'
@@ -260,8 +260,31 @@ export default function Invoices() {
         <>
             <Head title="Invoices" />
 
-            <div className="flex h-9 flex-none items-center gap-1 border-b px-2">
-                <div className="ml-auto flex items-center gap-1">
+            <Page>
+                <PageHeader
+                    title="Invoices"
+                    actions={
+                        <>
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => exportCsv(filtered)}
+                            >
+                                <Download className="size-3.5" />
+                                Export
+                            </Button>
+                            <Button
+                                size="sm"
+                                onClick={() => setDrawerOpen(true)}
+                            >
+                                <Plus className="size-3.5" />
+                                New invoice
+                            </Button>
+                        </>
+                    }
+                />
+
+                <PageFilters>
                     <DropdownMenu>
                         <DropdownMenuTrigger asChild>
                             <Button variant="outline" size="sm">
@@ -270,7 +293,7 @@ export default function Invoices() {
                             </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent
-                            align="end"
+                            align="start"
                             className="max-h-80 overflow-auto"
                         >
                             <DropdownMenuItem
@@ -294,7 +317,7 @@ export default function Invoices() {
                     </DropdownMenu>
                     <DropdownMenu>
                         <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="sm">
+                            <Button variant="outline" size="sm">
                                 <ListFilter className="size-3.5" />
                                 {statusFilter === 'all'
                                     ? 'Filter'
@@ -304,7 +327,7 @@ export default function Invoices() {
                                       )?.label}
                             </Button>
                         </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
+                        <DropdownMenuContent align="start">
                             {STATUS_FILTERS.map((filter) => (
                                 <DropdownMenuItem
                                     key={filter.value}
@@ -318,232 +341,234 @@ export default function Invoices() {
                             ))}
                         </DropdownMenuContent>
                     </DropdownMenu>
-                    <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => exportCsv(filtered)}
-                    >
-                        <Download className="size-3.5" />
-                        Export
-                    </Button>
-                    <Button size="sm" onClick={() => setDrawerOpen(true)}>
-                        <Plus className="size-3.5" />
-                        New invoice
-                    </Button>
-                </div>
-            </div>
+                </PageFilters>
 
-            {selected.size > 0 && (
-                <div className="flex flex-none items-center gap-2 border-b bg-popover px-3 py-1.5 text-xs">
-                    <span className="mr-2 text-text-secondary">
-                        {selected.size} selected
-                    </span>
-                    <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => bulk('remind')}
-                    >
-                        <Bell className="size-3.5" />
-                        Send reminder
-                    </Button>
-                    <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => bulk('paid')}
-                    >
-                        <CheckCircle2 className="size-3.5" />
-                        Mark as paid
-                    </Button>
-                    <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => bulk('export')}
-                    >
-                        <Download className="size-3.5" />
-                        Export
-                    </Button>
-                    <Button
-                        variant="ghost"
-                        size="sm"
-                        className="ml-auto"
-                        onClick={() => bulk('clear')}
-                    >
-                        Clear
-                    </Button>
-                </div>
-            )}
-
-            <div className="min-h-0 flex-1 overflow-auto">
-                <table className="w-full min-w-[1180px] border-separate border-spacing-0 text-xs">
-                    <thead>
-                        <tr>
-                            <th className="sticky top-0 z-[2] h-[30px] w-9 border-r border-b bg-background px-2.5">
-                                <Checkbox
-                                    checked={
-                                        allSelected
-                                            ? true
-                                            : someSelected
-                                              ? 'indeterminate'
-                                              : false
-                                    }
-                                    onCheckedChange={(checked) =>
-                                        setSelected((current) => {
-                                            const next = new Set(current);
-                                            view.forEach((row) =>
-                                                checked
-                                                    ? next.add(row.id)
-                                                    : next.delete(row.id),
-                                            );
-
-                                            return next;
-                                        })
-                                    }
-                                    aria-label="Select all"
-                                />
-                            </th>
-                            <th className="sticky top-0 z-[2] h-[30px] w-11 border-r border-b bg-background" />
-                            {COLUMNS.map((column) => (
-                                <th
-                                    key={column.key}
-                                    className="sticky top-0 z-[2] h-[30px] border-r border-b bg-background px-2.5 text-left font-normal text-muted-foreground last:border-r-0"
-                                >
-                                    <button
-                                        type="button"
-                                        onClick={() => sortBy(column.key)}
-                                        className="flex items-center gap-2.5 hover:text-foreground"
-                                    >
-                                        {column.label}
-                                        <ArrowUp
-                                            className={cn(
-                                                'size-3.5 opacity-0',
-                                                sort.key === column.key &&
-                                                    'opacity-100',
-                                                sort.key === column.key &&
-                                                    sort.dir === -1 &&
-                                                    'rotate-180',
-                                            )}
-                                        />
-                                    </button>
-                                </th>
-                            ))}
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {view.length === 0 && (
-                            <tr>
-                                <td
-                                    colSpan={COLUMNS.length + 2}
-                                    className="p-16 text-center text-muted-foreground"
-                                >
-                                    No invoices match these filters.
-                                </td>
-                            </tr>
-                        )}
-                        {view.map((invoice, n) => (
-                            <tr
-                                key={invoice.id}
-                                className={cn(
-                                    'group',
-                                    selected.has(invoice.id)
-                                        ? 'bg-sidebar-accent'
-                                        : 'hover:bg-muted',
-                                )}
+                <PageBody className="flex flex-col overflow-hidden">
+                    {selected.size > 0 && (
+                        <div className="flex flex-none items-center gap-2 border-b bg-popover px-3 py-1.5 text-xs">
+                            <span className="mr-2 text-text-secondary">
+                                {selected.size} selected
+                            </span>
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => bulk('remind')}
                             >
-                                <td className="h-[30px] border-r border-b px-2.5">
-                                    <Checkbox
-                                        checked={selected.has(invoice.id)}
-                                        onCheckedChange={() =>
-                                            toggleRow(invoice.id)
-                                        }
-                                        aria-label={`Select ${invoice.id}`}
-                                    />
-                                </td>
-                                <td className="h-[30px] border-r border-b text-center text-muted-foreground tabular-nums">
-                                    {currentPage * PER_PAGE + n + 1}
-                                </td>
-                                <td className="h-[30px] border-r border-b px-2.5 whitespace-nowrap tabular-nums">
-                                    {invoice.id}
-                                </td>
-                                <td className="h-[30px] border-r border-b px-2.5 whitespace-nowrap">
-                                    {invoice.customer}
-                                </td>
-                                <td className="h-[30px] border-r border-b px-2.5">
-                                    <span
+                                <Bell className="size-3.5" />
+                                Send reminder
+                            </Button>
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => bulk('paid')}
+                            >
+                                <CheckCircle2 className="size-3.5" />
+                                Mark as paid
+                            </Button>
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => bulk('export')}
+                            >
+                                <Download className="size-3.5" />
+                                Export
+                            </Button>
+                            <Button
+                                variant="ghost"
+                                size="sm"
+                                className="ml-auto"
+                                onClick={() => bulk('clear')}
+                            >
+                                Clear
+                            </Button>
+                        </div>
+                    )}
+
+                    <div className="min-h-0 flex-1 overflow-auto">
+                        <table className="w-full min-w-[1180px] border-separate border-spacing-0 text-xs">
+                            <thead>
+                                <tr>
+                                    <th className="sticky top-0 z-[2] h-[30px] w-9 border-r border-b bg-background px-2.5">
+                                        <Checkbox
+                                            checked={
+                                                allSelected
+                                                    ? true
+                                                    : someSelected
+                                                      ? 'indeterminate'
+                                                      : false
+                                            }
+                                            onCheckedChange={(checked) =>
+                                                setSelected((current) => {
+                                                    const next = new Set(
+                                                        current,
+                                                    );
+                                                    view.forEach((row) =>
+                                                        checked
+                                                            ? next.add(row.id)
+                                                            : next.delete(
+                                                                  row.id,
+                                                              ),
+                                                    );
+
+                                                    return next;
+                                                })
+                                            }
+                                            aria-label="Select all"
+                                        />
+                                    </th>
+                                    <th className="sticky top-0 z-[2] h-[30px] w-11 border-r border-b bg-background" />
+                                    {COLUMNS.map((column) => (
+                                        <th
+                                            key={column.key}
+                                            className="sticky top-0 z-[2] h-[30px] border-r border-b bg-background px-2.5 text-left font-normal text-muted-foreground last:border-r-0"
+                                        >
+                                            <button
+                                                type="button"
+                                                onClick={() =>
+                                                    sortBy(column.key)
+                                                }
+                                                className="flex items-center gap-2.5 hover:text-foreground"
+                                            >
+                                                {column.label}
+                                                <ArrowUp
+                                                    className={cn(
+                                                        'size-3.5 opacity-0',
+                                                        sort.key ===
+                                                            column.key &&
+                                                            'opacity-100',
+                                                        sort.key ===
+                                                            column.key &&
+                                                            sort.dir === -1 &&
+                                                            'rotate-180',
+                                                    )}
+                                                />
+                                            </button>
+                                        </th>
+                                    ))}
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {view.length === 0 && (
+                                    <tr>
+                                        <td
+                                            colSpan={COLUMNS.length + 2}
+                                            className="p-16 text-center text-muted-foreground"
+                                        >
+                                            No invoices match these filters.
+                                        </td>
+                                    </tr>
+                                )}
+                                {view.map((invoice, n) => (
+                                    <tr
+                                        key={invoice.id}
                                         className={cn(
-                                            'inline-flex h-[18px] items-center gap-1.5 rounded-sm px-1.5 text-[11px] capitalize before:size-[5px] before:rounded-full before:bg-current',
-                                            STATUS_STYLES[invoice.status],
+                                            'group',
+                                            selected.has(invoice.id)
+                                                ? 'bg-sidebar-accent'
+                                                : 'hover:bg-muted',
                                         )}
                                     >
-                                        {invoice.status}
-                                    </span>
-                                </td>
-                                <td className="h-[30px] border-r border-b px-2.5 whitespace-nowrap tabular-nums">
-                                    {money(invoice.amount)}
-                                </td>
-                                <td className="h-[30px] border-r border-b px-2.5 whitespace-nowrap text-text-secondary tabular-nums">
-                                    {formatDate(invoice.issued)}
-                                </td>
-                                <td
-                                    className={cn(
-                                        'h-[30px] border-r border-b px-2.5 whitespace-nowrap tabular-nums',
-                                        invoice.status === 'overdue'
-                                            ? 'text-danger'
-                                            : 'text-text-secondary',
-                                    )}
-                                >
-                                    {invoice.status === 'overdue'
-                                        ? `${daysLate(invoice.due)} days late`
-                                        : formatDate(invoice.due)}
-                                </td>
-                                <td className="h-[30px] border-r border-b px-2.5 whitespace-nowrap text-text-secondary tabular-nums">
-                                    {invoice.contract}
-                                </td>
-                                <td className="h-[30px] border-r border-b px-2.5 whitespace-nowrap text-text-secondary tabular-nums">
-                                    {invoice.paid ? (
-                                        formatDate(invoice.paid)
-                                    ) : (
-                                        <span className="text-muted-foreground">
-                                            —
-                                        </span>
-                                    )}
-                                </td>
-                                <td className="h-[30px] border-b px-2.5 whitespace-nowrap text-text-secondary">
-                                    {invoice.method ?? (
-                                        <span className="text-muted-foreground">
-                                            —
-                                        </span>
-                                    )}
-                                </td>
-                            </tr>
-                        ))}
-                    </tbody>
-                </table>
-            </div>
+                                        <td className="h-[30px] border-r border-b px-2.5">
+                                            <Checkbox
+                                                checked={selected.has(
+                                                    invoice.id,
+                                                )}
+                                                onCheckedChange={() =>
+                                                    toggleRow(invoice.id)
+                                                }
+                                                aria-label={`Select ${invoice.id}`}
+                                            />
+                                        </td>
+                                        <td className="h-[30px] border-r border-b text-center text-muted-foreground tabular-nums">
+                                            {currentPage * PER_PAGE + n + 1}
+                                        </td>
+                                        <td className="h-[30px] border-r border-b px-2.5 whitespace-nowrap tabular-nums">
+                                            {invoice.id}
+                                        </td>
+                                        <td className="h-[30px] border-r border-b px-2.5 whitespace-nowrap">
+                                            {invoice.customer}
+                                        </td>
+                                        <td className="h-[30px] border-r border-b px-2.5">
+                                            <span
+                                                className={cn(
+                                                    'inline-flex h-[18px] items-center gap-1.5 rounded-sm px-1.5 text-[11px] capitalize before:size-[5px] before:rounded-full before:bg-current',
+                                                    STATUS_STYLES[
+                                                        invoice.status
+                                                    ],
+                                                )}
+                                            >
+                                                {invoice.status}
+                                            </span>
+                                        </td>
+                                        <td className="h-[30px] border-r border-b px-2.5 whitespace-nowrap tabular-nums">
+                                            {money(invoice.amount)}
+                                        </td>
+                                        <td className="h-[30px] border-r border-b px-2.5 whitespace-nowrap text-text-secondary tabular-nums">
+                                            {formatDate(invoice.issued)}
+                                        </td>
+                                        <td
+                                            className={cn(
+                                                'h-[30px] border-r border-b px-2.5 whitespace-nowrap tabular-nums',
+                                                invoice.status === 'overdue'
+                                                    ? 'text-danger'
+                                                    : 'text-text-secondary',
+                                            )}
+                                        >
+                                            {invoice.status === 'overdue'
+                                                ? `${daysLate(invoice.due)} days late`
+                                                : formatDate(invoice.due)}
+                                        </td>
+                                        <td className="h-[30px] border-r border-b px-2.5 whitespace-nowrap text-text-secondary tabular-nums">
+                                            {invoice.contract}
+                                        </td>
+                                        <td className="h-[30px] border-r border-b px-2.5 whitespace-nowrap text-text-secondary tabular-nums">
+                                            {invoice.paid ? (
+                                                formatDate(invoice.paid)
+                                            ) : (
+                                                <span className="text-muted-foreground">
+                                                    —
+                                                </span>
+                                            )}
+                                        </td>
+                                        <td className="h-[30px] border-b px-2.5 whitespace-nowrap text-text-secondary">
+                                            {invoice.method ?? (
+                                                <span className="text-muted-foreground">
+                                                    —
+                                                </span>
+                                            )}
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
 
-            <div className="flex h-[34px] flex-none items-center gap-2 border-t px-3 text-[11px] text-muted-foreground">
-                <span>
-                    {filtered.length
-                        ? `${currentPage * PER_PAGE + 1}–${Math.min(filtered.length, (currentPage + 1) * PER_PAGE)} of ${filtered.length}`
-                        : '0 results'}
-                </span>
-                <span className="flex-1" />
-                <Button
-                    variant="ghost"
-                    size="sm"
-                    disabled={currentPage === 0}
-                    onClick={() => setPage(currentPage - 1)}
-                >
-                    Previous
-                </Button>
-                <Button
-                    variant="ghost"
-                    size="sm"
-                    disabled={currentPage >= pages - 1}
-                    onClick={() => setPage(currentPage + 1)}
-                >
-                    Next
-                </Button>
-            </div>
+                    <div className="flex h-[34px] flex-none items-center gap-2 border-t px-3 text-[11px] text-muted-foreground">
+                        <span>
+                            {filtered.length
+                                ? `${currentPage * PER_PAGE + 1}–${Math.min(filtered.length, (currentPage + 1) * PER_PAGE)} of ${filtered.length}`
+                                : '0 results'}
+                        </span>
+                        <span className="flex-1" />
+                        <Button
+                            variant="ghost"
+                            size="sm"
+                            disabled={currentPage === 0}
+                            onClick={() => setPage(currentPage - 1)}
+                        >
+                            Previous
+                        </Button>
+                        <Button
+                            variant="ghost"
+                            size="sm"
+                            disabled={currentPage >= pages - 1}
+                            onClick={() => setPage(currentPage + 1)}
+                        >
+                            Next
+                        </Button>
+                    </div>
+                </PageBody>
+            </Page>
 
             <Sheet open={drawerOpen} onOpenChange={setDrawerOpen}>
                 <SheetContent
@@ -692,12 +717,3 @@ export default function Invoices() {
         </>
     );
 }
-
-Invoices.layout = {
-    breadcrumbs: [
-        {
-            title: 'Invoices',
-            href: invoicesRoute(),
-        },
-    ],
-};

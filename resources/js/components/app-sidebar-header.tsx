@@ -1,18 +1,9 @@
-import { Breadcrumbs } from '@/components/breadcrumbs';
 import { SidebarTrigger } from '@/components/ui/sidebar';
-import type { BreadcrumbItem as BreadcrumbItemType } from '@/types';
 
-export function AppSidebarHeader({
-    breadcrumbs = [],
-}: {
-    breadcrumbs?: BreadcrumbItemType[];
-}) {
+export function AppSidebarHeader() {
     return (
         <header className="flex h-10 shrink-0 items-center gap-2 border-b border-border px-3">
-            <div className="flex items-center gap-2">
-                <SidebarTrigger className="-ml-1 size-6" />
-                <Breadcrumbs breadcrumbs={breadcrumbs} />
-            </div>
+            <SidebarTrigger className="-ml-1 size-6" />
         </header>
     );
 }

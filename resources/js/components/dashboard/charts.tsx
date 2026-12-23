@@ -31,31 +31,62 @@ function ChartTooltip({ tooltip }: { tooltip: TooltipState }) {
         >
             <b className="mb-1 block font-medium">{tooltip.title}</b>
             {tooltip.rows.map((row) => (
-                <div key={row.label} className="flex items-center gap-1.5 leading-[18px] text-text-secondary">
-                    <i className="size-2 rounded-xs" style={{ background: row.color }} />
+                <div
+                    key={row.label}
+                    className="flex items-center gap-1.5 leading-[18px] text-text-secondary"
+                >
+                    <i
+                        className="size-2 rounded-xs"
+                        style={{ background: row.color }}
+                    />
                     <span>{row.label}</span>
-                    <span className="ml-auto pl-2.5 text-foreground tabular-nums">{row.value}</span>
+                    <span className="ml-auto pl-2.5 text-foreground tabular-nums">
+                        {row.value}
+                    </span>
                 </div>
             ))}
         </div>
     );
 }
 
-function ChartFrame({ height, children }: { height: number; children: (api: FrameApi) => ReactNode }) {
+function ChartFrame({
+    height,
+    children,
+}: {
+    height: number;
+    children: (api: FrameApi) => ReactNode;
+}) {
     const [ref, width] = useElementWidth<HTMLDivElement>();
     const [tooltip, setTooltip] = useState<TooltipState>(null);
     const innerWidth = Math.max(0, width - PAD.left - PAD.right);
     const innerHeight = height - PAD.top - PAD.bottom;
-    const y = (value: number) => PAD.top + innerHeight - (value / MAX) * innerHeight;
+    const y = (value: number) =>
+        PAD.top + innerHeight - (value / MAX) * innerHeight;
 
     return (
         <div ref={ref} className="relative w-full" style={{ height }}>
             {width > 0 && (
-                <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} className="block overflow-visible">
+                <svg
+                    width={width}
+                    height={height}
+                    viewBox={`0 0 ${width} ${height}`}
+                    className="block overflow-visible"
+                >
                     {TICKS.map((tick) => (
                         <g key={tick}>
-                            <line x1={PAD.left} x2={width - PAD.right} y1={y(tick)} y2={y(tick)} stroke="var(--grid)" />
-                            <text x={PAD.left - 8} y={y(tick) + 3} textAnchor="end" className={axisLabel}>
+                            <line
+                                x1={PAD.left}
+                                x2={width - PAD.right}
+                                y1={y(tick)}
+                                y2={y(tick)}
+                                stroke="var(--grid)"
+                            />
+                            <text
+                                x={PAD.left - 8}
+                                y={y(tick) + 3}
+                                textAnchor="end"
+                                className={axisLabel}
+                            >
                                 {formatCompact(tick)}
                             </text>
                         </g>
@@ -85,24 +116,60 @@ export function LineChart({
     return (
         <ChartFrame height={height}>
             {({ innerWidth, innerHeight, y, setTooltip }) => {
-                const x = (i: number) => PAD.left + (count === 1 ? innerWidth / 2 : (i * innerWidth) / (count - 1));
-                const path = (values: number[]) => values.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join(' ');
+                const x = (i: number) =>
+                    PAD.left +
+                    (count === 1
+                        ? innerWidth / 2
+                        : (i * innerWidth) / (count - 1));
+                const path = (values: number[]) =>
+                    values
+                        .map(
+                            (v, i) =>
+                                `${i ? 'L' : 'M'}${x(i).toFixed(1)} ${y(v).toFixed(1)}`,
+                        )
+                        .join(' ');
 
                 return (
                     <>
                         {series.map((s) => (
-                            <path key={s.label} d={path(s.values)} fill="none" stroke={s.color} strokeWidth={1.6} strokeLinejoin="round" />
+                            <path
+                                key={s.label}
+                                d={path(s.values)}
+                                fill="none"
+                                stroke={s.color}
+                                strokeWidth={1.6}
+                                strokeLinejoin="round"
+                            />
                         ))}
                         {labels.map((label, i) => (
-                            <text key={label + i} x={x(i)} y={height - 6} textAnchor="middle" className={axisLabel}>
+                            <text
+                                key={label + i}
+                                x={x(i)}
+                                y={height - 6}
+                                textAnchor="middle"
+                                className={axisLabel}
+                            >
                                 {label}
                             </text>
                         ))}
                         {hovered !== null && (
                             <>
-                                <line x1={x(hovered)} x2={x(hovered)} y1={PAD.top} y2={PAD.top + innerHeight} stroke="var(--muted-foreground)" strokeDasharray="2 3" />
+                                <line
+                                    x1={x(hovered)}
+                                    x2={x(hovered)}
+                                    y1={PAD.top}
+                                    y2={PAD.top + innerHeight}
+                                    stroke="var(--muted-foreground)"
+                                    strokeDasharray="2 3"
+                                />
                                 {series.map((s) => (
-                                    <circle key={s.label} cx={x(hovered)} cy={y(s.values[hovered])} r={3.5} fill={s.color} />
+                                    <circle
+                                        key={s.label}
+                                        cx={x(hovered)}
+                                        cy={y(s.values[hovered])}
+                                        r={3.5}
+                                        fill={s.color}
+                                    />
                                 ))}
                             </>
                         )}
@@ -113,14 +180,29 @@ export function LineChart({
                             height={innerHeight}
                             fill="transparent"
                             onMouseMove={(event) => {
-                                const bounds = event.currentTarget.getBoundingClientRect();
-                                const step = innerWidth / Math.max(1, count - 1);
-                                const index = Math.max(0, Math.min(count - 1, Math.round((event.clientX - bounds.left) / step)));
+                                const bounds =
+                                    event.currentTarget.getBoundingClientRect();
+                                const step =
+                                    innerWidth / Math.max(1, count - 1);
+                                const index = Math.max(
+                                    0,
+                                    Math.min(
+                                        count - 1,
+                                        Math.round(
+                                            (event.clientX - bounds.left) /
+                                                step,
+                                        ),
+                                    ),
+                                );
                                 setHovered(index);
                                 setTooltip({
                                     x: x(index),
                                     title: formatTitle(labels[index]),
-                                    rows: series.map((s) => ({ label: s.label, color: s.color, value: money(s.values[index]) })),
+                                    rows: series.map((s) => ({
+                                        label: s.label,
+                                        color: s.color,
+                                        value: money(s.values[index]),
+                                    })),
                                 });
                             }}
                             onMouseLeave={() => {
@@ -162,7 +244,12 @@ export function StackedBarChart({
                             let accumulated = 0;
 
                             return (
-                                <g key={labels[i] + i} style={{ opacity: hovered === i ? 0.85 : 1 }}>
+                                <g
+                                    key={labels[i] + i}
+                                    style={{
+                                        opacity: hovered === i ? 0.85 : 1,
+                                    }}
+                                >
                                     {stack.map((value, j) => {
                                         const y0 = y(accumulated);
                                         const y1 = y(accumulated + value);
@@ -174,13 +261,25 @@ export function StackedBarChart({
                                                 x={cx - barWidth / 2}
                                                 y={y1}
                                                 width={barWidth}
-                                                height={Math.max(0, y0 - y1 - (j < stack.length - 1 ? 1 : 0))}
+                                                height={Math.max(
+                                                    0,
+                                                    y0 -
+                                                        y1 -
+                                                        (j < stack.length - 1
+                                                            ? 1
+                                                            : 0),
+                                                )}
                                                 fill={parts[j].color}
                                                 rx={1}
                                             />
                                         );
                                     })}
-                                    <text x={cx} y={height - 6} textAnchor="middle" className={axisLabel}>
+                                    <text
+                                        x={cx}
+                                        y={height - 6}
+                                        textAnchor="middle"
+                                        className={axisLabel}
+                                    >
                                         {labels[i]}
                                     </text>
                                     <rect
@@ -195,8 +294,25 @@ export function StackedBarChart({
                                                 x: cx,
                                                 title: labels[i],
                                                 rows: [
-                                                    ...parts.map((part, j) => ({ label: part.label, color: part.color, value: money(stack[j]) })).reverse(),
-                                                    { label: 'Total', color: 'transparent', value: money(stack.reduce((a, b) => a + b, 0)) },
+                                                    ...parts
+                                                        .map((part, j) => ({
+                                                            label: part.label,
+                                                            color: part.color,
+                                                            value: money(
+                                                                stack[j],
+                                                            ),
+                                                        }))
+                                                        .reverse(),
+                                                    {
+                                                        label: 'Total',
+                                                        color: 'transparent',
+                                                        value: money(
+                                                            stack.reduce(
+                                                                (a, b) => a + b,
+                                                                0,
+                                                            ),
+                                                        ),
+                                                    },
                                                 ],
                                             });
                                         }}
@@ -215,7 +331,17 @@ export function StackedBarChart({
     );
 }
 
-export function BarChart({ labels, values, color, height = 196 }: { labels: string[]; values: number[]; color: string; height?: number }) {
+export function BarChart({
+    labels,
+    values,
+    color,
+    height = 196,
+}: {
+    labels: string[];
+    values: number[];
+    color: string;
+    height?: number;
+}) {
     const [hovered, setHovered] = useState<number | null>(null);
     const count = labels.length;
 
@@ -232,9 +358,24 @@ export function BarChart({ labels, values, color, height = 196 }: { labels: stri
 
                             return (
                                 <g key={labels[i] + i}>
-                                    <rect x={cx - barWidth / 2} y={y(value)} width={barWidth} height={y(0) - y(value)} fill={color} rx={1.5} style={{ opacity: hovered === i ? 0.75 : 1 }} />
+                                    <rect
+                                        x={cx - barWidth / 2}
+                                        y={y(value)}
+                                        width={barWidth}
+                                        height={y(0) - y(value)}
+                                        fill={color}
+                                        rx={1.5}
+                                        style={{
+                                            opacity: hovered === i ? 0.75 : 1,
+                                        }}
+                                    />
                                     {i % 2 === 1 && (
-                                        <text x={cx} y={height - 6} textAnchor="middle" className={axisLabel}>
+                                        <text
+                                            x={cx}
+                                            y={height - 6}
+                                            textAnchor="middle"
+                                            className={axisLabel}
+                                        >
                                             {labels[i]}
                                         </text>
                                     )}
@@ -246,7 +387,17 @@ export function BarChart({ labels, values, color, height = 196 }: { labels: stri
                                         fill="transparent"
                                         onMouseMove={() => {
                                             setHovered(i);
-                                            setTooltip({ x: cx, title: labels[i], rows: [{ label: 'Collected', color, value: money(value) }] });
+                                            setTooltip({
+                                                x: cx,
+                                                title: labels[i],
+                                                rows: [
+                                                    {
+                                                        label: 'Collected',
+                                                        color,
+                                                        value: money(value),
+                                                    },
+                                                ],
+                                            });
                                         }}
                                         onMouseLeave={() => {
                                             setHovered(null);
@@ -286,7 +437,9 @@ export function DonutChart({
             <div className="relative size-30 flex-none">
                 <svg width={120} height={120}>
                     {items.map((item, i) => {
-                        const length = total ? (item.value / total) * circumference : 0;
+                        const length = total
+                            ? (item.value / total) * circumference
+                            : 0;
                         const gap = item.value && visible > 1 ? 2 : 0;
                         const circle = (
                             <circle
@@ -300,7 +453,13 @@ export function DonutChart({
                                 strokeDasharray={`${Math.max(0, length - gap)} ${circumference}`}
                                 strokeDashoffset={-offset}
                                 transform="rotate(-90 60 60)"
-                                style={{ transition: 'opacity .15s', opacity: active === null || active === i ? 1 : 0.25 }}
+                                style={{
+                                    transition: 'opacity .15s',
+                                    opacity:
+                                        active === null || active === i
+                                            ? 1
+                                            : 0.25,
+                                }}
                             />
                         );
                         offset += length;
@@ -309,8 +468,12 @@ export function DonutChart({
                     })}
                 </svg>
                 <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-                    <b className="text-base font-normal tabular-nums">{centerValue}</b>
-                    <span className="text-[11px] text-text-secondary">{centerLabel}</span>
+                    <b className="text-base font-normal tabular-nums">
+                        {centerValue}
+                    </b>
+                    <span className="text-[11px] text-text-secondary">
+                        {centerLabel}
+                    </span>
                 </div>
             </div>
             <div className="flex min-w-0 flex-1 flex-col gap-3 text-xs">
@@ -318,14 +481,24 @@ export function DonutChart({
                     <div
                         key={item.label}
                         className="flex cursor-default items-center gap-2.5"
-                        style={{ opacity: active === null || active === i ? 1 : 0.4 }}
+                        style={{
+                            opacity: active === null || active === i ? 1 : 0.4,
+                        }}
                         onMouseEnter={() => setActive(i)}
                         onMouseLeave={() => setActive(null)}
                     >
-                        <i className="size-2.5 flex-none rounded-[3px]" style={{ background: item.color }} />
+                        <i
+                            className="size-2.5 flex-none rounded-[3px]"
+                            style={{ background: item.color }}
+                        />
                         {item.label}
-                        <span className="ml-auto tabular-nums">{formatValue(item.value)}</span>
-                        <span className="w-8.5 text-right text-[11px] text-muted-foreground tabular-nums">{total ? Math.round((item.value / total) * 100) : 0}%</span>
+                        <span className="ml-auto tabular-nums">
+                            {formatValue(item.value)}
+                        </span>
+                        <span className="w-8.5 text-right text-[11px] text-muted-foreground tabular-nums">
+                            {total ? Math.round((item.value / total) * 100) : 0}
+                            %
+                        </span>
                     </div>
                 ))}
             </div>
@@ -333,17 +506,41 @@ export function DonutChart({
     );
 }
 
-export function Sparkline({ values, width = 64, height = 26 }: { values: number[]; width?: number; height?: number }) {
+export function Sparkline({
+    values,
+    width = 64,
+    height = 26,
+}: {
+    values: number[];
+    width?: number;
+    height?: number;
+}) {
     const max = Math.max(...values);
     const min = Math.min(...values);
     const range = max - min || 1;
-    const points = values.map((v, i) => [(i * (width - 4)) / (values.length - 1) + 1, height - 3 - ((v - min) / range) * (height - 8)]);
-    const d = points.map((p, i) => `${i ? 'L' : 'M'}${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' ');
+    const points = values.map((v, i) => [
+        (i * (width - 4)) / (values.length - 1) + 1,
+        height - 3 - ((v - min) / range) * (height - 8),
+    ]);
+    const d = points
+        .map((p, i) => `${i ? 'L' : 'M'}${p[0].toFixed(1)} ${p[1].toFixed(1)}`)
+        .join(' ');
     const last = points[points.length - 1];
 
     return (
-        <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} className="flex-none">
-            <path d={d} fill="none" stroke="var(--chart-gray)" strokeWidth={1.5} strokeLinejoin="round" />
+        <svg
+            width={width}
+            height={height}
+            viewBox={`0 0 ${width} ${height}`}
+            className="flex-none"
+        >
+            <path
+                d={d}
+                fill="none"
+                stroke="var(--chart-gray)"
+                strokeWidth={1.5}
+                strokeLinejoin="round"
+            />
             <circle cx={last[0]} cy={last[1]} r={2.5} fill="var(--chart-1)" />
         </svg>
     );

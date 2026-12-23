@@ -19,7 +19,9 @@ export default function Heading({
                 {title}
             </h2>
             {description && (
-                <p className="text-[11px] leading-5 text-muted-foreground">{description}</p>
+                <p className="text-[11px] leading-5 text-muted-foreground">
+                    {description}
+                </p>
             )}
         </header>
     );

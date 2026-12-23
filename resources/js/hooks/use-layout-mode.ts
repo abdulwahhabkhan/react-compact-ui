@@ -10,7 +10,9 @@ const read = (): LayoutMode => {
         return 'sidebar';
     }
 
-    return localStorage.getItem(STORAGE_KEY) === 'header' ? 'header' : 'sidebar';
+    return localStorage.getItem(STORAGE_KEY) === 'header'
+        ? 'header'
+        : 'sidebar';
 };
 
 const subscribe = (callback: () => void) => {
@@ -20,7 +22,11 @@ const subscribe = (callback: () => void) => {
 };
 
 export function useLayoutMode() {
-    const layoutMode = useSyncExternalStore(subscribe, read, () => 'sidebar' as LayoutMode);
+    const layoutMode = useSyncExternalStore(
+        subscribe,
+        read,
+        () => 'sidebar' as LayoutMode,
+    );
 
     const setLayoutMode = (mode: LayoutMode): void => {
         localStorage.setItem(STORAGE_KEY, mode);

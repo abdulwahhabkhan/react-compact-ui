@@ -39,7 +39,9 @@ export function AppHeader() {
                         </Button>
                     </SheetTrigger>
                     <SheetContent side="left" className="w-52 bg-sidebar">
-                        <SheetTitle className="sr-only">Navigation menu</SheetTitle>
+                        <SheetTitle className="sr-only">
+                            Navigation menu
+                        </SheetTitle>
                         <SheetHeader>
                             <AppLogoIcon className="size-6 fill-current text-foreground" />
                         </SheetHeader>
@@ -50,7 +52,9 @@ export function AppHeader() {
                                     href={item.href}
                                     className="flex h-7 items-center gap-2 rounded-sm px-2 text-xs hover:bg-sidebar-accent"
                                 >
-                                    {item.icon && <item.icon className="size-4" />}
+                                    {item.icon && (
+                                        <item.icon className="size-4" />
+                                    )}
                                     {item.title}
                                 </Link>
                             ))}
@@ -59,7 +63,11 @@ export function AppHeader() {
                 </Sheet>
             </div>
 
-            <Link href={dashboard()} prefetch className="mr-3 flex items-center gap-2">
+            <Link
+                href={dashboard()}
+                prefetch
+                className="mr-3 flex items-center gap-2"
+            >
                 <AppLogo />
             </Link>
 
@@ -84,9 +92,15 @@ export function AppHeader() {
             <div className="ml-auto">
                 <DropdownMenu>
                     <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" className="size-7 rounded-full p-0.5">
+                        <Button
+                            variant="ghost"
+                            className="size-7 rounded-full p-0.5"
+                        >
                             <Avatar className="size-6 overflow-hidden rounded-full">
-                                <AvatarImage src={auth.user?.avatar} alt={auth.user?.name} />
+                                <AvatarImage
+                                    src={auth.user?.avatar}
+                                    alt={auth.user?.name}
+                                />
                                 <AvatarFallback className="rounded-lg bg-neutral-200 text-[10px] text-black dark:bg-neutral-700 dark:text-white">
                                     {getInitials(auth.user?.name ?? '')}
                                 </AvatarFallback>

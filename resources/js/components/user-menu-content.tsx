@@ -30,8 +30,12 @@ export function UserMenuContent({ user }: Props) {
     return (
         <>
             <DropdownMenuLabel className="p-0 font-normal">
-                <div className="flex items-center gap-2 px-1 py-1.5 text-left text-xs">
-                    <UserInfo user={user} showEmail={true} />
+                <div className="flex items-center gap-2.5 px-2 py-2 text-left">
+                    <UserInfo
+                        user={user}
+                        showEmail={true}
+                        avatarClassName="size-9"
+                    />
                 </div>
             </DropdownMenuLabel>
             <DropdownMenuSeparator />

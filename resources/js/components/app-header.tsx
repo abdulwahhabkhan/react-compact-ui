@@ -1,8 +1,7 @@
 import { Link } from '@inertiajs/react';
-import { Menu } from 'lucide-react';
+import { ChevronDown, Menu } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import AppLogoIcon from '@/components/app-logo-icon';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import {
     DropdownMenu,
@@ -16,9 +15,9 @@ import {
     SheetTitle,
     SheetTrigger,
 } from '@/components/ui/sheet';
+import { UserAvatar } from '@/components/user-info';
 import { UserMenuContent } from '@/components/user-menu-content';
 import { useCurrentUrl } from '@/hooks/use-current-url';
-import { useInitials } from '@/hooks/use-initials';
 import { mainNavItems } from '@/lib/nav';
 import { cn } from '@/lib/utils';
 import { dashboard } from '@/routes';
@@ -26,7 +25,6 @@ import { usePage } from '@inertiajs/react';
 
 export function AppHeader() {
     const { auth } = usePage().props;
-    const getInitials = useInitials();
     const { isCurrentUrl } = useCurrentUrl();
 
     return (
@@ -90,27 +88,34 @@ export function AppHeader() {
             </nav>
 
             <div className="ml-auto">
-                <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                        <Button
-                            variant="ghost"
-                            className="size-7 rounded-full p-0.5"
-                        >
-                            <Avatar className="size-6 overflow-hidden rounded-full">
-                                <AvatarImage
-                                    src={auth.user?.avatar}
-                                    alt={auth.user?.name}
+                {auth.user && (
+                    <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                            <button
+                                type="button"
+                                className="group inline-flex h-[26px] max-w-56 items-center gap-1.5 rounded-sm border border-transparent py-0.5 pr-1.5 pl-0.5 text-xs text-text-secondary outline-none hover:bg-sidebar-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring data-[state=open]:border-border data-[state=open]:bg-sidebar-accent data-[state=open]:text-foreground"
+                                data-test="header-user-menu-button"
+                            >
+                                <UserAvatar
+                                    user={auth.user}
+                                    className="size-5"
+                                    fallbackClassName="text-[9px]"
                                 />
-                                <AvatarFallback className="rounded-lg bg-neutral-200 text-[10px] text-black dark:bg-neutral-700 dark:text-white">
-                                    {getInitials(auth.user?.name ?? '')}
-                                </AvatarFallback>
-                            </Avatar>
-                        </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent className="w-56" align="end">
-                        {auth.user && <UserMenuContent user={auth.user} />}
-                    </DropdownMenuContent>
-                </DropdownMenu>
+                                <span className="hidden truncate font-medium sm:inline">
+                                    {auth.user.name}
+                                </span>
+                                <ChevronDown className="size-3 shrink-0 opacity-60 transition-transform group-data-[state=open]:rotate-180" />
+                            </button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent
+                            className="w-60"
+                            align="end"
+                            sideOffset={6}
+                        >
+                            <UserMenuContent user={auth.user} />
+                        </DropdownMenuContent>
+                    </DropdownMenu>
+                )}
             </div>
         </header>
     );

@@ -38,6 +38,7 @@ import {
     SheetHeader,
     SheetTitle,
 } from '@/components/ui/sheet';
+import { useConfirm } from '@/hooks/use-confirm';
 import { cn } from '@/lib/utils';
 
 type SortKey =
@@ -184,6 +185,7 @@ function filtersToQuery(filters: InvoiceFilters): string {
 
 export default function Invoices() {
     const { url } = usePage();
+    const confirm = useConfirm();
     const [initialFilters] = useState(() => readFilters(url));
     const [rows, setRows] = useState<Invoice[]>(generateInvoices);
     const [statusFilter, setStatusFilter] = useState(
@@ -494,7 +496,15 @@ export default function Invoices() {
                             <Button
                                 variant="outline"
                                 size="sm"
-                                onClick={() => bulk('paid')}
+                                onClick={() =>
+                                    void confirm({
+                                        title: `Mark ${selected.size} invoice${selected.size > 1 ? 's' : ''} as paid?`,
+                                        description:
+                                            'Their status will change to paid and today will be recorded as the payment date.',
+                                        confirmLabel: 'Mark as paid',
+                                        onConfirm: () => bulk('paid'),
+                                    })
+                                }
                             >
                                 <CheckCircle2 className="size-3.5" />
                                 Mark as paid

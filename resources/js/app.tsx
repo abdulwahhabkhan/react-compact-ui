@@ -1,4 +1,6 @@
 import { createInertiaApp } from '@inertiajs/react';
+import { ConfirmProvider } from '@/components/providers/confirm-provider';
+import { ErrorBoundary } from '@/components/errors/error-boundary';
 import { Toaster } from '@/components/ui/sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { initializeTheme } from '@/hooks/use-appearance';
@@ -13,6 +15,7 @@ void createInertiaApp({
     layout: (name) => {
         switch (true) {
             case name === 'welcome':
+            case name === 'error':
                 return null;
             case name.startsWith('auth/'):
                 return AuthLayout;
@@ -26,8 +29,10 @@ void createInertiaApp({
     withApp(app) {
         return (
             <TooltipProvider delayDuration={0}>
-                {app}
-                <Toaster />
+                <ConfirmProvider>
+                    <ErrorBoundary>{app}</ErrorBoundary>
+                    <Toaster />
+                </ConfirmProvider>
             </TooltipProvider>
         );
     },

@@ -10,6 +10,7 @@ use Illuminate\Support\Sleep;
 use Tests\TestCase;
 
 use function Pest\Laravel\freezeSecond;
+use function Pest\Laravel\withoutVite;
 
 /*
 |--------------------------------------------------------------------------
@@ -32,9 +33,10 @@ pest()->extend(TestCase::class)
     })
     ->in('Feature', 'Browser');
 
-pest()->beforeEach(function (): void {
-    $this->withoutVite();
-})->in('Feature');
+pest()
+    ->beforeEach(function (): void {
+        withoutVite();
+    })->in('Feature');
 
 /*
 | Browser tests always load the compiled assets from `npm run build`, even

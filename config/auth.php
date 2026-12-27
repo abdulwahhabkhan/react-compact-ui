@@ -114,4 +114,17 @@ return [
 
     'password_timeout' => env('AUTH_PASSWORD_TIMEOUT', 10800),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Password Expiry
+    |--------------------------------------------------------------------------
+    |
+    | The number of days a password stays valid. Once it expires the user is
+    | sent to a dedicated page and must change it before continuing. Set it
+    | to zero to disable password expiry entirely.
+    |
+    */
+
+    'password_expires_days' => (int) env('AUTH_PASSWORD_EXPIRES_DAYS', 90),
+
 ];

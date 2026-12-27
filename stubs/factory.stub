@@ -3,7 +3,6 @@
 namespace {{ factoryNamespace }};
 
 use Illuminate\Database\Eloquent\Factories\Factory;
-use Database\Factories\Traits\RefreshOnCreate;
 /**
  * @extends Factory<\{{ namespacedModel }}>
  */

@@ -31,7 +31,7 @@ void createInertiaApp({
             <TooltipProvider delayDuration={0}>
                 <ConfirmProvider>
                     <ErrorBoundary>{app}</ErrorBoundary>
-                    <Toaster />
+                    <Toaster richColors />
                 </ConfirmProvider>
             </TooltipProvider>
         );

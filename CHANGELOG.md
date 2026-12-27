@@ -7,8 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-27
+
 ### Added
 
+- Password expiry: passwords expire after 90 days by default (`AUTH_PASSWORD_EXPIRES_DAYS`, `0` disables). Users with an expired password are sent to a dedicated change password page that asks for the current password and a confirmed new one before they can continue.
+- Users page with a listing and an add/edit modal that loads fresh data each time it opens.
+- Friendly error pages for 403, 404, 419, 429, 500 and 503 responses, and a React error boundary.
+- App-wide confirm dialog via the `useConfirm` hook.
+- Laravel Debugbar as a dev dependency.
 - Invoices page now follows the afi-wholesale design: icon page header, borderless filter row, a rounded card with frozen columns, and a numbered pagination bar with a sliding highlight.
 - Entrance animations for the page header, filters, body, table rows and pagination bar.
 - `BaseModel` helpers copied from afi-wholesale: `qName`, `tName`, `morphClass`, `modelCacheKey` and the `filterWhere`, `filterDate`, `filterContain`, `filterStartWith` and `filterEndWith` query scopes.
@@ -80,7 +87,8 @@ First release of React Compact UI, a Laravel 13 + Inertia v3 + React starter wit
 
 - Browser tests load compiled assets, so run `npm run build` before running them.
 
-[Unreleased]: https://github.com/abdulwahhabkhan/react-compact-ui/compare/v0.2.1...HEAD
+[Unreleased]: https://github.com/abdulwahhabkhan/react-compact-ui/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/abdulwahhabkhan/react-compact-ui/compare/v0.2.1...v0.3.0
 [0.2.1]: https://github.com/abdulwahhabkhan/react-compact-ui/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/abdulwahhabkhan/react-compact-ui/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/abdulwahhabkhan/react-compact-ui/releases/tag/v0.1.0

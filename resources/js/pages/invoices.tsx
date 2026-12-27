@@ -5,7 +5,9 @@ import {
     CheckCircle2,
     Download,
     Plus,
+    Receipt,
     Search,
+    Users,
     X,
 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
@@ -22,6 +24,8 @@ import {
 } from '@/components/invoices/data';
 import type { Invoice, InvoiceStatus } from '@/components/invoices/data';
 import { FilterSelect } from '@/components/filter-select';
+import { PaginationBar } from '@/components/pagination-bar';
+import { frozenShadow, TableScroll } from '@/components/table-scroll';
 import { Page, PageBody, PageFilters, PageHeader } from '@/components/page';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -77,6 +81,11 @@ const STATUS_STYLES: Record<InvoiceStatus, string> = {
 };
 
 const PER_PAGE = 50;
+const headCell =
+    'sticky top-0 h-8 border-b bg-card lg:top-[var(--page-sticky-top,0px)]';
+/** Checkbox, row number and invoice number stay put while the table scrolls sideways. */
+const frozenCell =
+    'sticky z-[1] bg-card group-hover:bg-muted group-data-selected:bg-sidebar-accent';
 const ALL_CUSTOMERS = '__all__';
 const money = (value: number): string => '$' + value.toLocaleString('en-US');
 const compact = (value: string): string =>
@@ -368,6 +377,7 @@ export default function Invoices() {
             <Page>
                 <PageHeader
                     title="Invoices"
+                    icon={Receipt}
                     actions={
                         <>
                             <Button
@@ -389,7 +399,7 @@ export default function Invoices() {
                     }
                 />
 
-                <PageFilters>
+                <PageFilters variant="card">
                     <div className="relative">
                         <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
                         <Input
@@ -401,7 +411,7 @@ export default function Invoices() {
                             }}
                             placeholder="Invoice no."
                             aria-label="Search by invoice number"
-                            className="h-6 w-40 rounded-full pl-7 text-xs md:text-xs"
+                            className="h-8 w-48 rounded pl-7 text-xs md:text-xs"
                             data-test="invoice-search"
                         />
                     </div>
@@ -421,6 +431,7 @@ export default function Invoices() {
                     />
                     <FilterSelect
                         label="Status"
+                        separateFirst
                         value={statusFilter}
                         options={STATUS_FILTERS}
                         isActive={statusFilter !== 'all'}
@@ -431,6 +442,7 @@ export default function Invoices() {
                     />
                     <FilterSelect
                         label="Customer"
+                        icon={Users}
                         value={customerFilter ?? ALL_CUSTOMERS}
                         options={[
                             { value: ALL_CUSTOMERS, label: 'All customers' },
@@ -451,6 +463,7 @@ export default function Invoices() {
                         <Button
                             variant="ghost"
                             size="sm"
+                            className="h-8"
                             onClick={() => {
                                 setStatusFilter('all');
                                 setCustomerFilter(null);
@@ -464,9 +477,9 @@ export default function Invoices() {
                     )}
                 </PageFilters>
 
-                <PageBody className="flex flex-col overflow-hidden">
+                <PageBody card>
                     {selected.size > 0 && (
-                        <div className="flex flex-none items-center gap-2 border-b bg-popover px-3 py-1.5 text-xs">
+                        <div className="flex flex-none items-center gap-2 border-b bg-muted px-3.5 py-1.5 text-xs">
                             <span className="mr-2 text-text-secondary">
                                 {selected.size} selected
                             </span>
@@ -505,11 +518,16 @@ export default function Invoices() {
                         </div>
                     )}
 
-                    <div className="min-h-0 flex-1 overflow-auto">
-                        <table className="w-full min-w-[1180px] border-separate border-spacing-0 text-xs">
+                    <TableScroll>
+                        <table className="animate-table w-full min-w-[1180px] border-separate border-spacing-0 text-[13px]">
                             <thead>
                                 <tr>
-                                    <th className="sticky top-0 z-[2] h-[30px] w-9 border-r border-b bg-background px-2.5">
+                                    <th
+                                        className={cn(
+                                            headCell,
+                                            'left-0 z-[3] w-9 pr-1 pl-3.5',
+                                        )}
+                                    >
                                         <Checkbox
                                             checked={
                                                 allSelected
@@ -537,18 +555,32 @@ export default function Invoices() {
                                             aria-label="Select all"
                                         />
                                     </th>
-                                    <th className="sticky top-0 z-[2] h-[30px] w-11 border-r border-b bg-background" />
-                                    {COLUMNS.map((column) => (
+                                    <th
+                                        className={cn(
+                                            headCell,
+                                            'left-9 z-[3] w-11',
+                                        )}
+                                    />
+                                    {COLUMNS.map((column, index) => (
                                         <th
                                             key={column.key}
-                                            className="sticky top-0 z-[2] h-[30px] border-r border-b bg-background px-2.5 text-left font-normal text-muted-foreground last:border-r-0"
+                                            className={cn(
+                                                headCell,
+                                                'px-3.5 text-left font-normal text-muted-foreground',
+                                                index === 0
+                                                    ? cn(
+                                                          'left-20 z-[3]',
+                                                          frozenShadow,
+                                                      )
+                                                    : 'z-[2]',
+                                            )}
                                         >
                                             <button
                                                 type="button"
                                                 onClick={() =>
                                                     sortBy(column.key)
                                                 }
-                                                className="flex items-center gap-2.5 hover:text-foreground"
+                                                className="flex items-center gap-1.5 hover:text-foreground"
                                             >
                                                 {column.label}
                                                 <ArrowUp
@@ -582,14 +614,24 @@ export default function Invoices() {
                                 {view.map((invoice, n) => (
                                     <tr
                                         key={invoice.id}
+                                        data-selected={
+                                            selected.has(invoice.id) ||
+                                            undefined
+                                        }
                                         className={cn(
                                             'group',
                                             selected.has(invoice.id)
                                                 ? 'bg-sidebar-accent'
                                                 : 'hover:bg-muted',
+                                            '[&>td]:border-b',
                                         )}
                                     >
-                                        <td className="h-[30px] border-r border-b px-2.5">
+                                        <td
+                                            className={cn(
+                                                frozenCell,
+                                                'left-0 h-9 pr-1 pl-3.5',
+                                            )}
+                                        >
                                             <Checkbox
                                                 checked={selected.has(
                                                     invoice.id,
@@ -600,16 +642,27 @@ export default function Invoices() {
                                                 aria-label={`Select ${invoice.id}`}
                                             />
                                         </td>
-                                        <td className="h-[30px] border-r border-b text-center text-muted-foreground tabular-nums">
+                                        <td
+                                            className={cn(
+                                                frozenCell,
+                                                'left-9 h-9 text-center text-muted-foreground',
+                                            )}
+                                        >
                                             {currentPage * PER_PAGE + n + 1}
                                         </td>
-                                        <td className="h-[30px] border-r border-b px-2.5 whitespace-nowrap tabular-nums">
+                                        <td
+                                            className={cn(
+                                                frozenCell,
+                                                frozenShadow,
+                                                'left-20 h-9 px-3.5 font-medium whitespace-nowrap',
+                                            )}
+                                        >
                                             {invoice.id}
                                         </td>
-                                        <td className="h-[30px] border-r border-b px-2.5 whitespace-nowrap">
+                                        <td className="h-9 px-3.5 whitespace-nowrap">
                                             {invoice.customer}
                                         </td>
-                                        <td className="h-[30px] border-r border-b px-2.5">
+                                        <td className="h-9 px-3.5">
                                             <span
                                                 className={cn(
                                                     'inline-flex h-[18px] items-center gap-1.5 rounded-sm px-1.5 text-[11px] capitalize before:size-[5px] before:rounded-full before:bg-current',
@@ -621,15 +674,15 @@ export default function Invoices() {
                                                 {invoice.status}
                                             </span>
                                         </td>
-                                        <td className="h-[30px] border-r border-b px-2.5 whitespace-nowrap tabular-nums">
+                                        <td className="h-9 px-3.5 whitespace-nowrap">
                                             {money(invoice.amount)}
                                         </td>
-                                        <td className="h-[30px] border-r border-b px-2.5 whitespace-nowrap text-text-secondary tabular-nums">
+                                        <td className="h-9 px-3.5 whitespace-nowrap text-text-secondary">
                                             {formatDate(invoice.issued)}
                                         </td>
                                         <td
                                             className={cn(
-                                                'h-[30px] border-r border-b px-2.5 whitespace-nowrap tabular-nums',
+                                                'h-9 px-3.5 whitespace-nowrap',
                                                 invoice.status === 'overdue'
                                                     ? 'text-danger'
                                                     : 'text-text-secondary',
@@ -639,10 +692,10 @@ export default function Invoices() {
                                                 ? `${daysLate(invoice.due)} days late`
                                                 : formatDate(invoice.due)}
                                         </td>
-                                        <td className="h-[30px] border-r border-b px-2.5 whitespace-nowrap text-text-secondary tabular-nums">
+                                        <td className="h-9 px-3.5 whitespace-nowrap text-text-secondary">
                                             {invoice.contract}
                                         </td>
-                                        <td className="h-[30px] border-r border-b px-2.5 whitespace-nowrap text-text-secondary tabular-nums">
+                                        <td className="h-9 px-3.5 whitespace-nowrap text-text-secondary">
                                             {invoice.paid ? (
                                                 formatDate(invoice.paid)
                                             ) : (
@@ -651,7 +704,7 @@ export default function Invoices() {
                                                 </span>
                                             )}
                                         </td>
-                                        <td className="h-[30px] border-b px-2.5 whitespace-nowrap text-text-secondary">
+                                        <td className="h-9 px-3.5 whitespace-nowrap text-text-secondary">
                                             {invoice.method ?? (
                                                 <span className="text-muted-foreground">
                                                     —
@@ -662,32 +715,14 @@ export default function Invoices() {
                                 ))}
                             </tbody>
                         </table>
-                    </div>
+                    </TableScroll>
 
-                    <div className="flex h-[34px] flex-none items-center gap-2 border-t px-3 text-[11px] text-muted-foreground">
-                        <span>
-                            {filtered.length
-                                ? `${currentPage * PER_PAGE + 1}–${Math.min(filtered.length, (currentPage + 1) * PER_PAGE)} of ${filtered.length}`
-                                : '0 results'}
-                        </span>
-                        <span className="flex-1" />
-                        <Button
-                            variant="ghost"
-                            size="sm"
-                            disabled={currentPage === 0}
-                            onClick={() => setPage(currentPage - 1)}
-                        >
-                            Previous
-                        </Button>
-                        <Button
-                            variant="ghost"
-                            size="sm"
-                            disabled={currentPage >= pages - 1}
-                            onClick={() => setPage(currentPage + 1)}
-                        >
-                            Next
-                        </Button>
-                    </div>
+                    <PaginationBar
+                        page={currentPage + 1}
+                        perPage={PER_PAGE}
+                        total={filtered.length}
+                        onPage={(p) => setPage(p - 1)}
+                    />
                 </PageBody>
             </Page>
 
@@ -765,9 +800,9 @@ export default function Invoices() {
                                     Issue date
                                 </Label>
                                 <Input
+                                    type="date"
                                     id="issued"
                                     name="issued"
-                                    type="date"
                                     required
                                     defaultValue={toIso(TODAY)}
                                 />
@@ -780,9 +815,9 @@ export default function Invoices() {
                                     Due date
                                 </Label>
                                 <Input
+                                    type="date"
                                     id="due"
                                     name="due"
-                                    type="date"
                                     required
                                     defaultValue={toIso(
                                         new Date(TODAY.getTime() + 30 * 864e5),

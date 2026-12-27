@@ -1,20 +1,20 @@
 import { Head } from '@inertiajs/react';
+import { Palette } from 'lucide-react';
 import AppearanceTabs from '@/components/appearance-tabs';
-import Heading from '@/components/heading';
+import SettingsCard from '@/components/settings-card';
 
 export default function Appearance() {
     return (
         <>
             <Head title="Appearance settings" />
 
-            <div className="space-y-6">
-                <Heading
-                    variant="small"
-                    title="Appearance settings"
-                    description="Update the appearance settings for your account"
-                />
+            <SettingsCard
+                icon={Palette}
+                title="Theme"
+                description="Choose how the app looks. System follows your device setting."
+            >
                 <AppearanceTabs />
-            </div>
+            </SettingsCard>
         </>
     );
 }

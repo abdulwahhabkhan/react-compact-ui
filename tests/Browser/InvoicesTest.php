@@ -12,7 +12,7 @@ it('filters invoices by invoice number', function (): void {
     $page->type('[data-test="invoice-search"]', 'inv-00232')
         ->assertSee('INV-00232')
         ->assertDontSee('INV-00006')
-        ->assertSee('1–1 of 1')
+        ->assertSee('Showing 1 to 1 of 1 results')
         ->assertNoJavaScriptErrors();
 });
 
@@ -34,7 +34,7 @@ it('clears the invoice number search with the other filters', function (): void 
     $page->type('[data-test="invoice-search"]', 'INV-00232')
         ->click('Clear filters')
         ->assertValue('[data-test="invoice-search"]', '')
-        ->assertSee('1–50 of 236')
+        ->assertSee('Showing 1 to 50 of 236 results')
         ->assertNoJavaScriptErrors();
 });
 
@@ -52,7 +52,7 @@ it('keeps the filters in the url across a reload', function (): void {
         ->refresh()
         ->assertValue('[data-test="invoice-search"]', 'inv-0023')
         ->assertSee('INV-00232')
-        ->assertSee('1–1 of 1')
+        ->assertSee('Showing 1 to 1 of 1 results')
         ->assertNoJavaScriptErrors();
 });
 
@@ -61,7 +61,7 @@ it('applies the filters from the url', function (): void {
 
     $page = visit(route('invoices', ['status' => 'paid', 'customer' => 'Lattice Health']));
 
-    $page->assertSee('1–4 of 4')
+    $page->assertSee('Showing 1 to 4 of 4 results')
         ->assertDontSee('Overdue')
         ->assertNoJavaScriptErrors();
 });
@@ -71,7 +71,7 @@ it('ignores filter values from the url that the page does not offer', function (
 
     $page = visit(route('invoices', ['status' => 'bogus', 'customer' => 'Nobody', 'sort' => 'nope', 'page' => '-3']));
 
-    $page->assertSee('1–50 of 236')
+    $page->assertSee('Showing 1 to 50 of 236 results')
         ->assertNoJavaScriptErrors();
 });
 

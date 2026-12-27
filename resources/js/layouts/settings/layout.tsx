@@ -1,8 +1,7 @@
 import { Link } from '@inertiajs/react';
+import { Palette, ShieldCheck, User } from 'lucide-react';
 import type { PropsWithChildren } from 'react';
 import { Page, PageBody, PageHeader } from '@/components/page';
-import { Button } from '@/components/ui/button';
-import { Separator } from '@/components/ui/separator';
 import { useCurrentUrl } from '@/hooks/use-current-url';
 import { cn, toUrl } from '@/lib/utils';
 import { edit as editAppearance } from '@/routes/appearance';
@@ -14,17 +13,17 @@ const sidebarNavItems: NavItem[] = [
     {
         title: 'Profile',
         href: edit(),
-        icon: null,
+        icon: User,
     },
     {
         title: 'Security',
         href: editSecurity(),
-        icon: null,
+        icon: ShieldCheck,
     },
     {
         title: 'Appearance',
         href: editAppearance(),
-        icon: null,
+        icon: Palette,
     },
 ];
 
@@ -38,45 +37,37 @@ export default function SettingsLayout({ children }: PropsWithChildren) {
                 description="Manage your profile and account settings"
             />
 
-            <PageBody className="px-4 py-4">
-                <div className="flex flex-col lg:flex-row lg:space-x-10">
-                    <aside className="w-full max-w-xl lg:w-44">
-                        <nav
-                            className="flex flex-col space-y-0.5 space-x-0"
-                            aria-label="Settings"
-                        >
-                            {sidebarNavItems.map((item, index) => (
-                                <Button
+            <PageBody className="px-4 pb-8 sm:px-6">
+                <div className="mx-auto max-w-3xl">
+                    <nav
+                        className="-mx-4 mb-6 flex gap-1 overflow-x-auto overflow-y-hidden border-b px-4 pb-px sm:mx-0 sm:px-0"
+                        aria-label="Settings"
+                    >
+                        {sidebarNavItems.map((item, index) => {
+                            const active = isCurrentOrParentUrl(item.href);
+
+                            return (
+                                <Link
                                     key={`${toUrl(item.href)}-${index}`}
-                                    size="sm"
-                                    variant="ghost"
-                                    asChild
+                                    href={item.href}
+                                    aria-current={active ? 'page' : undefined}
                                     className={cn(
-                                        'w-full justify-start text-text-secondary',
-                                        {
-                                            'bg-sidebar-accent text-foreground':
-                                                isCurrentOrParentUrl(item.href),
-                                        },
+                                        '-mb-px flex flex-none items-center gap-2 border-b-2 px-3 py-3 text-sm whitespace-nowrap transition-colors',
+                                        active
+                                            ? 'border-primary font-medium text-foreground'
+                                            : 'border-transparent text-muted-foreground hover:border-border hover:text-foreground',
                                     )}
                                 >
-                                    <Link href={item.href}>
-                                        {item.icon && (
-                                            <item.icon className="h-4 w-4" />
-                                        )}
-                                        {item.title}
-                                    </Link>
-                                </Button>
-                            ))}
-                        </nav>
-                    </aside>
+                                    {item.icon && (
+                                        <item.icon className="size-4" />
+                                    )}
+                                    {item.title}
+                                </Link>
+                            );
+                        })}
+                    </nav>
 
-                    <Separator className="my-6 lg:hidden" />
-
-                    <div className="flex-1 md:max-w-2xl">
-                        <section className="max-w-xl space-y-10">
-                            {children}
-                        </section>
-                    </div>
+                    <div className="settings-stack space-y-5">{children}</div>
                 </div>
             </PageBody>
         </Page>

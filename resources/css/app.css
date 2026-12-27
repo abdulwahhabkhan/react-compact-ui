@@ -179,3 +179,198 @@
         width: 100%;
     }
 }
+
+/* Landing page motion */
+@keyframes landing-rise {
+    from {
+        opacity: 0;
+        transform: translateY(24px);
+        filter: blur(8px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+        filter: none;
+    }
+}
+
+@keyframes landing-shimmer {
+    to {
+        background-position: 200% center;
+    }
+}
+
+@keyframes landing-drift {
+    0%,
+    100% {
+        transform: translate(0, 0) scale(1);
+    }
+    50% {
+        transform: translate(60px, 40px) scale(1.12);
+    }
+}
+
+.landing-rise {
+    animation: landing-rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: var(--d, 0ms);
+}
+
+.landing-shimmer {
+    background-size: 200% auto;
+    animation: landing-shimmer 6s linear infinite;
+}
+
+.landing-drift {
+    animation: landing-drift 14s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .landing-rise,
+    .landing-shimmer,
+    .landing-drift {
+        animation: none;
+    }
+}
+
+/*
+ * Page entrance: header, filters and body fade up in a short stagger when a
+ * page mounts. Fill is `backwards` (hidden during the delay), never
+ * `forwards`: a lingering transform would keep each part a stacking context
+ * and push its dropdowns and popovers behind later siblings.
+ */
+@keyframes page-fade-up {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+[data-slot='page-header'],
+[data-slot='page-filters'],
+[data-slot='page-body'] {
+    animation: page-fade-up 0.4s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+[data-slot='page-header'] {
+    animation-delay: 40ms;
+}
+
+[data-slot='page-filters'] {
+    animation-delay: 140ms;
+}
+
+/*
+ * The body only fades: it fills the scrolling <main>, so any translate would
+ * push it past the bottom edge and flash a scrollbar until the move ends.
+ */
+@keyframes page-fade-in {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+[data-slot='page-body'] {
+    animation-name: page-fade-in;
+    animation-delay: 240ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    [data-slot='page-header'],
+    [data-slot='page-filters'],
+    [data-slot='page-body'] {
+        animation: none;
+    }
+}
+
+/*
+ * Opt-in table row entrance: the header row, then each body row slides in
+ * from the left in a short stagger (capped at 30 rows). Browsers without
+ * sibling-index() fall back to the shared delay. Rows that mount later, such
+ * as a new page of results, play it again.
+ */
+@keyframes row-in {
+    from {
+        opacity: 0;
+        transform: translateX(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+.animate-table thead tr,
+.animate-table tbody tr {
+    animation: row-in 0.35s ease backwards;
+    animation-delay: 280ms;
+}
+
+.animate-table tbody tr {
+    animation-delay: calc(280ms + min(sibling-index() - 1, 30) * 14ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .animate-table thead tr,
+    .animate-table tbody tr {
+        animation: none;
+    }
+}
+
+/* Pagination bar: fades up once the rows have landed, and the "x to y" numbers roll in on page change. */
+@keyframes pager-in {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes pager-number {
+    from {
+        opacity: 0;
+        transform: translateY(-45%);
+        filter: blur(2px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+        filter: none;
+    }
+}
+
+.pager-in {
+    animation: pager-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) 420ms backwards;
+}
+
+.pager-number {
+    animation: pager-number 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pager-in,
+    .pager-number {
+        animation: none;
+    }
+}
+
+/* Settings cards rise in one after another. */
+.settings-stack > * {
+    animation: page-fade-up 0.45s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation-delay: calc(300ms + sibling-index() * 70ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .settings-stack > * {
+        animation: none;
+    }
+}

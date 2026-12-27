@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Invoices page now follows the afi-wholesale design: icon page header, borderless filter row, a rounded card with frozen columns, and a numbered pagination bar with a sliding highlight.
+- Entrance animations for the page header, filters, body, table rows and pagination bar.
+- `BaseModel` helpers copied from afi-wholesale: `qName`, `tName`, `morphClass`, `modelCacheKey` and the `filterWhere`, `filterDate`, `filterContain`, `filterStartWith` and `filterEndWith` query scopes.
+- App footer at the end of scrolling pages.
+
+### Changed
+
+- Settings are now a tabbed layout with icon tabs, card sections, a theme picker with previews, and a danger-styled delete account card.
+- New animated landing page.
+
 ## [0.2.1] - 2026-12-23
 
 ### Added

@@ -20,7 +20,7 @@ it('accepts any password of eight characters outside production', function (): v
 
 it('rejects a weak password in production', function (): void {
     app()->detectEnvironment(fn (): string => 'production');
-    (new AppServiceProvider(app()))->boot();
+    new AppServiceProvider(app())->boot();
 
     $validator = Validator::make(['password' => 'password'], ['password' => Password::default()]);
 
@@ -30,7 +30,7 @@ it('rejects a weak password in production', function (): void {
 it('accepts a strong uncompromised password in production', function (): void {
     Http::fake(['api.pwnedpasswords.com/*' => Http::response('')]);
     app()->detectEnvironment(fn (): string => 'production');
-    (new AppServiceProvider(app()))->boot();
+    new AppServiceProvider(app())->boot();
 
     $validator = Validator::make(['password' => 'Str0ng!Passw0rd'], ['password' => Password::default()]);
 

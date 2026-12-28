@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\Users\StoreUserRequest;
 use App\Http\Requests\Users\UpdateUserRequest;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -13,7 +14,7 @@ use Inertia\Response;
 
 class UserController extends Controller
 {
-    private const PER_PAGE = 20;
+    private const int PER_PAGE = 20;
 
     /**
      * Show the paginated, searchable list of users.
@@ -23,8 +24,8 @@ class UserController extends Controller
         $search = trim((string) $request->query('search', ''));
 
         $users = User::query()
-            ->when($search !== '', fn ($query) => $query->where(
-                fn ($query) => $query
+            ->when($search !== '', fn (Builder $query): Builder => $query->where(
+                fn (Builder $query): Builder => $query
                     ->where('name', 'like', "%{$search}%")
                     ->orWhere('email', 'like', "%{$search}%"),
             ))

@@ -15,7 +15,7 @@ afterEach(function (): void {
 });
 
 it('keeps the request scheme outside production', function (): void {
-    (new EssentialsServiceProvider(app()))->boot();
+    new EssentialsServiceProvider(app())->boot();
 
     expect(url('/'))->toBe('http://localhost');
 });
@@ -23,7 +23,7 @@ it('keeps the request scheme outside production', function (): void {
 it('forces https urls in production', function (): void {
     app()->detectEnvironment(fn (): string => 'production');
 
-    (new EssentialsServiceProvider(app()))->boot();
+    new EssentialsServiceProvider(app())->boot();
 
     expect(url('/'))->toBe('https://localhost');
 });

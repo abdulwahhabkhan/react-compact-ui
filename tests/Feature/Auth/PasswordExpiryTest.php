@@ -2,9 +2,10 @@
 
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
+use Inertia\Testing\AssertableInertia;
 use Inertia\Testing\AssertableInertia as Assert;
 
-test('passwords expire after 90 days by default', function () {
+test('passwords expire after 90 days by default', function (): void {
     expect(config('auth.password_expires_days'))->toBe(90);
 
     $freshUser = User::factory()->create(['password_changed_at' => now()->subDays(89)]);
@@ -14,7 +15,7 @@ test('passwords expire after 90 days by default', function () {
         ->and($staleUser->hasExpiredPassword())->toBeTrue();
 });
 
-test('password expiry can be disabled', function () {
+test('password expiry can be disabled', function (): void {
     config(['auth.password_expires_days' => 0]);
 
     $user = User::factory()->passwordExpired()->create();
@@ -22,7 +23,7 @@ test('password expiry can be disabled', function () {
     expect($user->hasExpiredPassword())->toBeFalse();
 });
 
-test('changing the password resets the expiry clock', function () {
+test('changing the password resets the expiry clock', function (): void {
     $user = User::factory()->passwordExpired()->create();
 
     $user->update(['password' => 'another-password']);
@@ -30,7 +31,7 @@ test('changing the password resets the expiry clock', function () {
     expect($user->fresh()->hasExpiredPassword())->toBeFalse();
 });
 
-test('users with an expired password are redirected to the expired password page', function () {
+test('users with an expired password are redirected to the expired password page', function (): void {
     $user = User::factory()->passwordExpired()->create();
 
     $this->actingAs($user)
@@ -38,7 +39,7 @@ test('users with an expired password are redirected to the expired password page
         ->assertRedirect(route('password.expired'));
 });
 
-test('users with a valid password can not see the expired password page', function () {
+test('users with a valid password can not see the expired password page', function (): void {
     $user = User::factory()->create();
 
     $this->actingAs($user)
@@ -46,19 +47,19 @@ test('users with a valid password can not see the expired password page', functi
         ->assertRedirect(route('dashboard'));
 });
 
-test('expired password page is displayed when the password has expired', function () {
+test('expired password page is displayed when the password has expired', function (): void {
     $user = User::factory()->passwordExpired()->create();
 
     $this->actingAs($user)
         ->get(route('password.expired'))
         ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page
+        ->assertInertia(fn (Assert $page): AssertableInertia => $page
             ->component('auth/expired-password')
             ->where('expiresAfterDays', 90),
         );
 });
 
-test('users with an expired password can still log out', function () {
+test('users with an expired password can still log out', function (): void {
     $user = User::factory()->passwordExpired()->create();
 
     $this->actingAs($user)
@@ -68,7 +69,7 @@ test('users with an expired password can still log out', function () {
     $this->assertGuest();
 });
 
-test('expired password can be changed', function () {
+test('expired password can be changed', function (): void {
     $user = User::factory()->passwordExpired()->create();
 
     $this->actingAs($user)
@@ -89,7 +90,7 @@ test('expired password can be changed', function () {
     $this->actingAs($user)->get(route('dashboard'))->assertOk();
 });
 
-test('current password must be correct to change an expired password', function () {
+test('current password must be correct to change an expired password', function (): void {
     $user = User::factory()->passwordExpired()->create();
 
     $this->actingAs($user)
@@ -105,7 +106,7 @@ test('current password must be correct to change an expired password', function 
     expect($user->fresh()->hasExpiredPassword())->toBeTrue();
 });
 
-test('new password must be confirmed to change an expired password', function () {
+test('new password must be confirmed to change an expired password', function (): void {
     $user = User::factory()->passwordExpired()->create();
 
     $this->actingAs($user)
@@ -116,4 +117,26 @@ test('new password must be confirmed to change an expired password', function ()
             'password_confirmation' => 'different-password',
         ])
         ->assertSessionHasErrors('password');
+});
+
+test('users with a valid password are redirected away when submitting the expired password form', function (): void {
+    $user = User::factory()->create();
+
+    $this->actingAs($user)
+        ->put(route('password.expired.update'), [
+            'current_password' => 'password',
+            'password' => 'new-password',
+            'password_confirmation' => 'new-password',
+        ])
+        ->assertRedirect(route('dashboard'));
+
+    expect(Hash::check('password', $user->fresh()->password))->toBeTrue();
+});
+
+test('json requests with an expired password receive a forbidden response', function (): void {
+    $user = User::factory()->passwordExpired()->create();
+
+    $this->actingAs($user)
+        ->getJson(route('dashboard'))
+        ->assertForbidden();
 });

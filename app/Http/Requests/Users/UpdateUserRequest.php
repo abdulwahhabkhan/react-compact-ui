@@ -4,6 +4,8 @@ namespace App\Http\Requests\Users;
 
 use App\Concerns\PasswordValidationRules;
 use App\Concerns\ProfileValidationRules;
+use App\Models\User;
+use Illuminate\Container\Attributes\RouteParameter;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -16,10 +18,10 @@ class UpdateUserRequest extends FormRequest
      *
      * @return array<string, ValidationRule|array<mixed>|string>
      */
-    public function rules(): array
+    public function rules(#[RouteParameter('user')] User $user): array
     {
         return [
-            ...$this->profileRules($this->route('user')->id),
+            ...$this->profileRules($user->id),
             'password' => ['nullable', ...array_slice($this->passwordRules(), 1)],
         ];
     }

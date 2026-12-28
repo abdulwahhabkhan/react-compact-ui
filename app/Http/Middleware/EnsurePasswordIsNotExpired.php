@@ -37,6 +37,6 @@ class EnsurePasswordIsNotExpired
             abort(403, __('Your password has expired.'));
         }
 
-        return redirect()->route('password.expired');
+        return to_route('password.expired');
     }
 }

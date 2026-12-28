@@ -2,12 +2,12 @@
 
 use App\Models\User;
 
-test('guests cannot view users', function () {
+test('guests cannot view users', function (): void {
     $this->get(route('users.index'))->assertRedirect(route('login'));
     $this->getJson(route('users.show', User::factory()->create()))->assertUnauthorized();
 });
 
-test('users list is paginated and searchable', function () {
+test('users list is paginated and searchable', function (): void {
     $admin = User::factory()->create(['name' => 'Alpha Admin']);
     User::factory()->create(['name' => 'Zed Target', 'email' => 'zed@example.com']);
 
@@ -21,7 +21,7 @@ test('users list is paginated and searchable', function () {
             ->where('users.data.0.email', 'zed@example.com'));
 });
 
-test('show returns the latest saved data without secrets', function () {
+test('show returns the latest saved data without secrets', function (): void {
     $admin = User::factory()->create();
     $user = User::factory()->create(['name' => 'Old Name']);
     $user->update(['name' => 'Fresh Name']);
@@ -33,7 +33,7 @@ test('show returns the latest saved data without secrets', function () {
         ->assertJsonMissingPath('data.password');
 });
 
-test('a user can be created', function () {
+test('a user can be created', function (): void {
     $this->actingAs(User::factory()->create())
         ->post(route('users.store'), [
             'name' => 'New Person',
@@ -46,13 +46,13 @@ test('a user can be created', function () {
     expect(User::where('email', 'new@example.com')->exists())->toBeTrue();
 });
 
-test('creating a user validates input', function () {
+test('creating a user validates input', function (): void {
     $this->actingAs(User::factory()->create())
         ->post(route('users.store'), ['name' => '', 'email' => 'nope'])
         ->assertSessionHasErrors(['name', 'email', 'password']);
 });
 
-test('a user can be updated without changing the password', function () {
+test('a user can be updated without changing the password', function (): void {
     $user = User::factory()->create();
     $hash = $user->password;
 
@@ -68,7 +68,7 @@ test('a user can be updated without changing the password', function () {
         ->and($user->password)->toBe($hash);
 });
 
-test('changing the email resets verification and must stay unique', function () {
+test('changing the email resets verification and must stay unique', function (): void {
     $user = User::factory()->create();
     $other = User::factory()->create();
     $admin = User::factory()->create();
@@ -84,7 +84,7 @@ test('changing the email resets verification and must stay unique', function () 
     expect($user->refresh()->email_verified_at)->toBeNull();
 });
 
-test('a user can be deleted but not oneself', function () {
+test('a user can be deleted but not oneself', function (): void {
     $admin = User::factory()->create();
     $user = User::factory()->create();
 
